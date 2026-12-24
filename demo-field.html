@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>見本：本から学んだ、動くグラフィック｜TAKAGAKE</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="poster.css">
+<link rel="stylesheet" href="demo.css">
+<script src="field.js" defer></script>
+<!-- seo:start -->
+<meta name="robots" content="noindex">
+<!-- seo:end -->
+</head>
+<body class="embed embed-light" data-field-full>
+<!-- サイトの背景（field.js）と同じもの。本文が無いので、全面を薄めずに見せる -->
+<div class="demo-ctl">
+  <button type="button" data-n="0">なでる点</button>
+  <button type="button" data-n="1">向日葵</button>
+  <button type="button" data-n="2">4色の広がり</button>
+  <span class="demo-label">画面をなでると、色が出ます</span>
+</div>
+<script>
+(() => {
+  const btns = [...document.querySelectorAll(".demo-ctl button")];
+  // 最初は「向日葵」から見せる（「なでる点」は触るまで白いので）
+  addEventListener("load", () => document.dispatchEvent(new CustomEvent("field-scene", { detail: { n: 1 } })));
+  btns.forEach((b) => b.addEventListener("click", () => document.dispatchEvent(new CustomEvent("field-scene", { detail: { n: +b.dataset.n } }))));
+  document.addEventListener("field-scene-now", (e) => btns.forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.n === e.detail.n))));
+})();
+</script>
+</body>
+</html>

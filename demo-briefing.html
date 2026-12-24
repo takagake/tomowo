@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>見本：作戦会議風の道のり｜TAKAGAKE</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="demo.css">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js"}}</script>
+<script type="module" src="journeymap.js"></script>
+<!-- seo:start -->
+<meta name="robots" content="noindex">
+<!-- seo:end -->
+</head>
+<body class="embed">
+<!-- トップの最初の画面と同じ地図（journeymap.js）を、スクロールの代わりに時間で進める -->
+<section class="hero hero--video hero--island is-journey" data-journey>
+  <div class="journey-film" aria-hidden="true">
+    <video muted playsinline loop preload="none" src="media/journey-720.mp4" disablepictureinpicture></video>
+  </div>
+</section>
+<div class="demo-ctl">
+  <button type="button" class="demo-play" aria-pressed="true">一時停止</button>
+  <input type="range" min="0" max="1000" value="0" aria-label="道のりの進み具合">
+  <span class="demo-label">尾道港 → 百島</span>
+</div>
+<script>
+(() => {
+  const btn = document.querySelector(".demo-play"), rng = document.querySelector(".demo-ctl input");
+  const film = document.querySelector(".journey-film"), vid = film.querySelector("video");
+  const DUR = 18000, HOLD = 2200;          // 端から端まで18秒。着いたら2.2秒止めて最初へ
+  let u = 0, playing = true, last = 0, hold = 0, ready = false, video = false;
+  const send = () => document.dispatchEvent(new CustomEvent("journey-frame", { detail: { u } }));
+  const tick = (t) => {
+    const dt = last ? t - last : 16; last = t;
+    if (playing && ready) {
+      if (u >= 1) { hold += dt; if (hold > HOLD) { u = 0; hold = 0; } }
+      else u = Math.min(1, u + dt / DUR);
+      rng.value = Math.round(u * 1000); send();
+    }
+    requestAnimationFrame(tick);
+  };
+  document.addEventListener("journeymap-ready", () => { ready = true; send(); });
+  // 地図を描けない端末では、同じ道のりの動画を流す
+  document.addEventListener("journeymap-fail", () => { video = true; film.classList.add("use-video"); vid.play().catch(() => {}); rng.disabled = true; });
+  btn.addEventListener("click", () => {
+    playing = !playing; btn.setAttribute("aria-pressed", String(playing)); btn.textContent = playing ? "一時停止" : "再生";
+    if (video) playing ? vid.play() : vid.pause();
+  });
+  rng.addEventListener("input", () => { u = rng.value / 1000; hold = 0; send(); });
+  rng.addEventListener("pointerdown", () => { if (playing) btn.click(); });
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { playing = false; btn.setAttribute("aria-pressed", "false"); btn.textContent = "再生"; }
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

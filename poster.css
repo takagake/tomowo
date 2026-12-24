@@ -1,0 +1,378 @@
+/* TAKAGAKE のポスター（2026-12-24 追加。style.css の上に重ねる）
+   字は元の書体のまま（英字は Cormorant Garamond、日本語は Zen Kaku Gothic New。2026-12-24 利用者の指示で戻した）。
+   背景は field.js が紙の白に4色の点を乗算で重ねて描く（なでると色が出る点・向日葵・4色の広がり）。本文の下では薄くし、読みやすさを保つ。
+   最初の画面（道のりの地図と 3D の島）は変えない。 */
+:root {
+  --navy: #10243A;
+  --vermilion: #E0452B;
+  --paper: #ffffff;
+}
+body { background: var(--paper); }
+
+/* ---------- 背景の線の場（field.js） ---------- */
+.bg-field { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; }
+
+.section--tide h2[data-en]::before { color: var(--citrus); }
+.closing h2[data-en]::before { color: var(--vermilion); }
+
+/* ---------- 余白 ---------- */
+.section { padding: 4.5rem 0; }
+@media (min-width: 60rem) { .section { padding: 6.5rem 0; } }
+
+/* ---------- 紺の面（背景の線が少し透ける） ---------- */
+.section--tide { background: rgba(16, 36, 58, 0.93); color: #dfe7ec; }
+.section--tide h2, .section--tide h3, .section--tide strong { color: #fff; }
+.section--tide .reasons h3, .section--tide .case h3, .section--tide .spec dt { color: var(--citrus); }
+.section--tide a { color: #fff; }
+.section--tide a:hover { color: var(--citrus); }
+.section--tide .link-more { color: #fff; }
+.section--tide .link-more::after { background-color: var(--vermilion); }
+.section--tide .figure { color: var(--ink); }
+.section--tide .figure .figure-title { color: var(--sea); }
+.section--tide .notice { background: rgba(255, 255, 255, 0.08); }
+.section--tide .case, .section--tide .case:first-child, .section--tide th, .section--tide td { border-color: rgba(255, 255, 255, 0.22); }
+.section--tide .case dt { color: inherit; opacity: 0.8; }
+
+/* ---------- 理由：番号の代わりに、太い縦の線で区切る ---------- */
+.reasons > div { border-left: 0.35rem solid var(--citrus); padding-left: 1.25rem; }
+
+/* ---------- 事例の数字 ---------- */
+.figure { border-radius: 0; box-shadow: 0.6rem 0.6rem 0 var(--citrus); }
+.figure-photo { border-radius: 0; }
+
+/* ---------- 写真と枠：角を立て、色の板をずらして重ねる ---------- */
+.banner img, .duo-item--it img, .banner--head img { border-radius: 0; }
+.banner img { box-shadow: -0.75rem 0.75rem 0 var(--vermilion); }
+.duo-mark { background: var(--vermilion); color: #fff; border-radius: 0; font-family: var(--display); }
+.areas > div { border-radius: 0; background: rgba(255, 255, 255, 0.92); border-top: 0.35rem solid var(--navy); }
+.areas h3 { color: var(--navy); }
+
+/* ---------- 段階：番号は順番に意味があるので残し、四角い朱にする ---------- */
+.method li::before { border-radius: 0; background: var(--vermilion); font-family: var(--display); font-size: 1.4rem; }
+.method li:not(:last-child)::after { background: var(--navy); }
+@media (min-width: 60rem) { .method li:not(:last-child)::after { background: var(--navy); } }
+
+/* ---------- 業務の見本：角を立てる ---------- */
+.demo, .demo-in, .demo-out, .demo-tabs button { border-radius: 0; }
+
+/* ---------- ボタン ---------- */
+.btn { border-radius: 0; font-weight: 900; box-shadow: 0.3rem 0.3rem 0 var(--navy); transition: transform 0.12s, box-shadow 0.12s; }
+.btn:hover { transform: translate(0.15rem, 0.15rem); box-shadow: 0.15rem 0.15rem 0 var(--navy); }
+.btn:active { transform: translate(0.3rem, 0.3rem); box-shadow: 0 0 0 var(--navy); }
+.btn--small { box-shadow: 0.2rem 0.2rem 0 var(--navy); }
+.hero--video .btn { box-shadow: 0.3rem 0.3rem 0 rgba(255, 255, 255, 0.9); }
+@media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+
+/* ---------- 最後の呼びかけ・申し込み・注意書き ---------- */
+.closing--photo .wrap::before { border-radius: 0; box-shadow: 0.75rem 0.75rem 0 var(--citrus); }
+.form-frame, .notice { border-radius: 0; }
+
+/* ---------- フッター：紺の面に、大きな屋号 ---------- */
+.site-footer { background: rgba(16, 36, 58, 0.96); color: #c9d4db; }
+.site-footer a, .site-footer .brand { color: #fff; }
+.site-footer::after { color: rgba(242, 194, 48, 0.9); }
+
+/* =========================================================
+   簡素化（2026-12-24・John Maeda の誌面にならう）
+   - 大きさの差を極端にする：英字の見出しは画面幅いっぱいに大きく、日本語の説明は小さく
+   - 文言は最小限。詳しいことは各ページへ
+   - 白を大きく残し、背景の点（field.js）を見せる
+   ========================================================= */
+.nav a { font-size: 0.82rem; letter-spacing: 0.14em; }
+
+/* 下層ページの見出し：英字を極端に大きく、日本語を小さく */
+.page-head { padding-top: clamp(3rem, 9vw, 7rem); padding-bottom: clamp(1.5rem, 4vw, 3rem); }
+.page-head h1[data-en]::before {
+  font-size: clamp(4.2rem, 17vw, 13rem); line-height: 0.82; letter-spacing: -0.035em; margin-bottom: 1.4rem;
+}
+.page-head h1[data-en] { font-size: 1rem; letter-spacing: 0.18em; font-weight: 700; }
+.page-head p { font-size: 0.95rem; }
+h2[data-en]::before { font-size: clamp(3rem, 11vw, 7.5rem); line-height: 0.9; letter-spacing: -0.03em; }
+h2[data-en] { font-size: 1rem; letter-spacing: 0.14em; }
+
+/* トップ：数字（宿で動いている仕組み） */
+.idx-num { padding: clamp(4rem, 12vw, 10rem) 0 clamp(2rem, 6vw, 5rem); }
+.idx-num .wrap { display: grid; gap: 3rem 4rem; }
+@media (min-width: 48rem) { .idx-num .wrap { grid-template-columns: 1fr 1fr; } }
+.num { display: block; color: var(--ink); text-decoration: none; }
+.num-v {
+  display: block; font-family: var(--display); font-weight: 300;
+  font-size: clamp(7rem, 25vw, 17rem); line-height: 0.9; letter-spacing: -0.03em;
+  font-variant-numeric: lining-nums; font-feature-settings: "lnum" 1;   /* 1 が I に見えないよう、高さのそろった数字にする */
+}
+.num-v small { font-family: var(--head); font-size: clamp(1rem, 2.4vw, 1.5rem); letter-spacing: 0.08em; margin-left: 0.4rem; font-weight: 700; }
+.num-l { display: block; margin-top: 1.4rem; font-size: 0.9rem; letter-spacing: 0.06em; color: var(--ink-soft); border-top: 1px solid var(--ink); padding-top: 0.8rem; max-width: 22rem; }
+.num:hover .num-v { color: var(--vermilion); }
+
+/* 本文：メニューと同じ BIZ UDPGothic に、メニューに近い字間を付けてそろえる（2026-12-24 利用者の指示） */
+main p, main li, main dd, main dt, main td, main th, .site-footer { font-family: var(--body); letter-spacing: 0.06em; }
+
+/* トップ：実績とできること（大きな日本語の見出し＋小さな本文） */
+.intro { padding: clamp(4rem, 11vw, 9rem) 0 clamp(2.5rem, 6vw, 4.5rem); }
+.intro .wrap { display: grid; gap: 2.2rem 4rem; }
+@media (min-width: 60rem) { .intro .wrap { grid-template-columns: 1.3fr 1fr; align-items: start; } }
+.intro-head {
+  font-family: var(--head); font-weight: 900; font-size: clamp(1.8rem, 3.9vw, 3.3rem);
+  line-height: 1.32; letter-spacing: 0.01em; margin: 0;
+}
+.intro-head::before { content: none; }
+.intro-head span { display: block; white-space: nowrap; }  /* 「AI を、」の途中で折り返さない */
+.intro-body { max-width: 34rem; font-size: 0.95rem; line-height: 2; }
+.intro-body p { margin: 0 0 1.1rem; }
+.intro-tag { font-family: var(--head); font-weight: 700; font-size: clamp(0.98rem, 4.2vw, 1.1rem); letter-spacing: 0.04em; margin-top: 1.8rem !important; }
+.intro-cred { list-style: none; margin: 1.6rem 0 0; padding: 1rem 0 0; border-top: 1px solid var(--ink); font-size: 0.78rem; line-height: 1.8; color: var(--ink-soft); }
+.intro-cred li { padding-left: 1em; text-indent: -1em; }
+.intro-cred li::before { content: "・"; }
+
+/* トップ：ページの案内（大きな英字の行） */
+.idx { padding: clamp(1.5rem, 4vw, 3rem) 0 clamp(2rem, 6vw, 5rem); }
+.idx a {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 1rem;
+  border-top: 1px solid var(--ink); padding: 0.6rem 0 0.4rem; color: var(--ink); text-decoration: none;
+}
+.idx a:last-child { border-bottom: 1px solid var(--ink); }
+.idx-en {
+  font-family: var(--display); font-weight: 300; font-size: clamp(3.4rem, 12vw, 9.5rem);
+  line-height: 0.95; letter-spacing: -0.035em; transition: transform 0.4s cubic-bezier(.2,.7,.2,1), color 0.3s;
+}
+.idx-ja { font-family: var(--head); font-size: 0.85rem; letter-spacing: 0.16em; white-space: nowrap; }
+.idx a:hover .idx-en, .idx a:focus-visible .idx-en { transform: translateX(1.2rem); color: var(--vermilion); }
+
+/* トップ：相談 */
+.idx-call { padding: clamp(4rem, 12vw, 10rem) 0 clamp(5rem, 14vw, 12rem); }
+.call { display: block; color: var(--ink); text-decoration: none; }
+.call-en {
+  display: block; font-family: var(--display); font-weight: 300; color: var(--vermilion);
+  font-size: clamp(4.5rem, 19vw, 15rem); line-height: 0.8; letter-spacing: -0.05em;
+}
+.call-ja { display: inline-block; margin-top: 1.6rem; font-family: var(--head); font-weight: 700; font-size: clamp(1rem, 2.2vw, 1.3rem); letter-spacing: 0.12em; border-bottom: 2px solid var(--ink); padding-bottom: 0.2rem; }
+.call:hover .call-ja { color: var(--vermilion); border-color: var(--vermilion); }
+@media (prefers-reduced-motion: reduce) { .idx-en { transition: none; } }
+
+/* フッター：白地に細い線だけ */
+.site-footer { background: transparent; color: var(--ink-soft); border-top: 1px solid var(--ink); font-size: 0.82rem; }
+.site-footer a, .site-footer .brand { color: var(--ink); }
+.site-footer ul { display: flex; flex-wrap: wrap; gap: 0.4rem 1.6rem; }
+.site-footer::after { color: rgba(16, 36, 58, 0.08); }
+/* ボタン：黄色の面と影をやめ、細い線と字だけにする（見出しの細い英字・細い罫線とそろえる） */
+.btn, .btn--small, .hero--video .btn {
+  background: transparent; color: var(--ink); border: 1px solid var(--ink); border-radius: 0; box-shadow: none;
+  font-family: var(--head); font-weight: 700; letter-spacing: 0.16em; transform: none;
+  transition: background-color 0.25s, color 0.25s, border-color 0.25s;
+}
+.btn { padding: 0.85rem 1.9rem; font-size: 0.9rem; }
+.btn--small { padding: 0.45rem 1.1rem; font-size: 0.78rem; }
+.btn:hover, .btn:focus-visible { background: var(--ink); color: #fff; border-color: var(--ink); transform: none; box-shadow: none; }
+.btn:active { transform: none; box-shadow: none; }
+.hero--video .btn { color: #fff; border-color: rgba(255, 255, 255, 0.85); }
+.hero--video .btn:hover, .hero--video .btn:focus-visible { background: #fff; color: var(--ink); border-color: #fff; }
+.header-cta[aria-current="page"] { background: var(--ink); color: #fff; }
+.site-footer .credit { flex-basis: 100%; font-size: 0.68rem; line-height: 1.6; opacity: 0.75; }
+
+/* プロフィールの写真：丸い型はそのまま。よろずの写真は人物が中央なので、切り抜きの位置だけ中央にする */
+.about-photo img { object-position: 50% 40%; }
+
+/* 事例：写真を網点で描き（halftone.js）、全体を一言と一覧で見せる */
+.case-hero { padding: 0 0 clamp(2rem, 5vw, 4rem); }
+.case-hero .wrap { display: grid; gap: 2rem 4rem; }
+@media (min-width: 60rem) { .case-hero .wrap { grid-template-columns: 1.35fr 1fr; align-items: end; } }
+.case-photo { margin: 0; position: relative; }
+.case-photo img { display: block; width: 100%; height: auto; }
+/* 現れる動き（reveal.js）：粗い画素の粒から、くっきりした写真へ */
+.case-photo { overflow: hidden; }
+.case-photo.is-waiting img, .case-photo.is-revealing img { opacity: 0; }
+.case-photo.is-revealed img { opacity: 1; }
+.reveal-canvas { position: absolute; top: 0; left: 0; display: block; transition: opacity 0.6s ease; }
+.case-photo.is-revealed .reveal-canvas { opacity: 0; }
+.case-photo figcaption { margin-top: 0.8rem; font-size: 0.75rem; letter-spacing: 0.08em; color: var(--ink-soft); }
+.case-lead-head { font-family: var(--head); font-weight: 900; font-size: clamp(1.7rem, 3.4vw, 2.8rem); line-height: 1.35; margin: 0 0 1.2rem; }
+.case-lead-head::before { content: none; }
+.case-lead-head span { display: block; white-space: nowrap; }
+.case-lead p { font-size: 0.95rem; line-height: 2; max-width: 30rem; margin: 0; }
+
+.case-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); }
+.case-list li { display: grid; gap: 0.2rem 2rem; padding: 1rem 0; border-bottom: 1px solid rgba(16, 36, 58, 0.18); }
+@media (min-width: 48rem) { .case-list li { grid-template-columns: 16rem 1fr; align-items: baseline; } }
+.cl-name { font-family: var(--head); font-weight: 700; font-size: 1.02rem; letter-spacing: 0.06em; }
+.cl-res { font-size: 0.92rem; color: var(--ink-soft); }
+
+/* 制作事例：一覧のサムネイル（事例のページ・各制作事例のページの下） */
+.work-intro { font-size: 0.95rem; margin: 0 0 2rem; }
+.work-grid { display: grid; gap: 2.4rem 2rem; }
+@media (min-width: 48rem) { .work-grid { grid-template-columns: repeat(3, 1fr); } .work-grid--2 { grid-template-columns: repeat(2, 1fr); } }
+.work-card { display: block; color: var(--ink); text-decoration: none; }
+.work-thumb { display: block; overflow: hidden; aspect-ratio: 3 / 2; background: #e9e7e1; }
+.work-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.7s cubic-bezier(.2,.7,.2,1); }
+.work-card:hover .work-thumb img, .work-card:focus-visible .work-thumb img { transform: scale(1.05); }
+.work-title { display: block; margin-top: 0.9rem; font-family: var(--head); font-weight: 700; font-size: 1.02rem; letter-spacing: 0.04em; line-height: 1.5; }
+.work-sub { display: block; margin-top: 0.2rem; font-size: 0.82rem; color: var(--ink-soft); letter-spacing: 0.06em; }
+.work-card:hover .work-title { color: var(--vermilion); }
+@media (prefers-reduced-motion: reduce) { .work-thumb img { transition: none; } }
+
+/* 制作事例のページ */
+.work-hero { padding: 0 0 clamp(1.5rem, 4vw, 3rem); }
+.work-figure { margin: 0; position: relative; }
+.work-figure video, .work-figure img { display: block; width: 100%; height: auto; }
+.work-figure figcaption { margin-top: 0.7rem; font-size: 0.72rem; letter-spacing: 0.06em; color: var(--ink-soft); }
+.work-section { padding-top: 1rem; }
+.work-body { display: grid; gap: 2.5rem 4rem; }
+@media (min-width: 60rem) { .work-body { grid-template-columns: 22rem 1fr; align-items: start; } }
+.work-meta { margin: 0; border-top: 1px solid var(--ink); }
+.work-meta dt { font-family: var(--head); font-weight: 700; font-size: 0.78rem; letter-spacing: 0.14em; padding-top: 0.9rem; }
+.work-meta dd { margin: 0.25rem 0 0; padding-bottom: 0.9rem; border-bottom: 1px solid rgba(16, 36, 58, 0.18); font-size: 0.88rem; line-height: 1.8; }
+.work-text { max-width: 38rem; }
+.work-h { font-family: var(--head); font-weight: 900; font-size: clamp(1.2rem, 2.4vw, 1.5rem); margin: 0 0 1rem; letter-spacing: 0.04em; }
+.work-h::before { content: none; }
+.work-text .work-h { margin-top: 2.6rem; }
+.work-text .work-h:first-child { margin-top: 0; }
+.work-steps { list-style: none; counter-reset: st; margin: 0; padding: 0; border-top: 1px solid var(--ink); }
+.work-steps li { counter-increment: st; display: grid; grid-template-columns: 2.6rem 1fr; padding: 0.9rem 0; border-bottom: 1px solid rgba(16, 36, 58, 0.18); font-size: 0.92rem; line-height: 1.8; }
+.work-steps li::before { grid-row: span 2;   /* 番号は左の列で2行ぶん。見出しと説明は右の列に縦に並べる */
+  content: counter(st); font-family: var(--display); font-size: 1.9rem; line-height: 1; font-weight: 300; }
+.work-steps strong { display: block; font-family: var(--head); font-size: 1rem; }
+.work-note { font-size: 0.78rem; color: var(--ink-soft); margin-top: 2rem; }
+.work-more { border-top: 1px solid var(--ink); }
+
+/* 2026-12-24 直し：サムネイルを小さく。制作事例のページは、見出しと写真が最初の画面に収まるようにする */
+@media (min-width: 48rem) {
+  .work-grid { max-width: 52rem; gap: 2rem 1.6rem; }
+  .work-grid--2 { max-width: 35rem; }
+}
+.work-title { font-size: 0.92rem; }
+.work-sub { font-size: 0.76rem; }
+.page-head--work { padding-top: clamp(2rem, 5vw, 3.5rem); padding-bottom: clamp(1rem, 2vw, 1.5rem); }
+.page-head--work h1[data-en]::before { font-size: clamp(3rem, 8vw, 6rem); margin-bottom: 0.8rem; }
+/* 写真の幅を、画面の高さから逆算して抑える（ヘッダー・見出し・説明・写真の下の出典で約25rem を引いた高さに収める） */
+.work-figure { max-width: max(18rem, calc((100vh - 25rem) * var(--ar, 1.5))); }
+
+/* 2026-12-24 直し（2）：サムネイルは PC で3枚を横に。下層は本体（demo-*.html）を埋め込んで動きを見せる */
+.work-grid { grid-template-columns: 1fr; }
+@media (min-width: 36rem) { .work-grid, .work-grid--2 { grid-template-columns: repeat(3, 1fr); max-width: 52rem; gap: 2rem 1.4rem; } }
+.work-card[aria-current="page"] { opacity: 0.45; pointer-events: none; }
+.work-card[aria-current="page"] .work-title::after { content: "（このページ）"; font-weight: 400; font-size: 0.78rem; }
+.work-embed { max-width: max(18rem, calc((100vh - 24rem) * var(--ar, 1.778))); }
+.work-frame { position: relative; aspect-ratio: var(--ar, 1.778); background: #04080b; border: 1px solid var(--ink); }
+.work-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+/* スマホ：サムネイルは左に小さな絵・右に題名の横長の行。見本の枠は少し縦長にして操作しやすく */
+@media (max-width: 35.99rem) {
+  .work-grid { gap: 1.2rem; }
+  .work-card { display: grid; grid-template-columns: 7.5rem 1fr; column-gap: 1rem; align-items: center; }
+  .work-thumb { grid-row: span 2; }
+  .work-title { margin-top: 0; align-self: end; }
+  .work-sub { align-self: start; }
+  .work-frame { aspect-ratio: 4 / 3.4; }
+}
+
+/* 2026-12-24 瀬戸内隠れ家リゾートのページ（setouchi.html）。本人サイトの紹介文をそのまま使い、最後は3つの専門性と相談へ */
+.sk-story .wrap { display: grid; gap: 2rem 4rem; }
+@media (min-width: 60rem) { .sk-story .wrap { grid-template-columns: 1.35fr 1fr; align-items: end; } .sk-years { grid-column: 1 / -1; } }
+.sk-head, .sk-h2 span, .sk-core-head { font-family: var(--head); font-weight: 900; line-height: 1.4; }
+.sk-head { font-size: clamp(1.6rem, 3.2vw, 2.6rem); margin: 0 0 1.4rem; }
+.sk-head span, .sk-h2 span, .sk-core-head span { display: block; }
+.sk-head::before { content: none; }
+.sk-quote { font-family: var(--head); font-weight: 700; font-size: 1.02rem; line-height: 1.9; border-left: 2px solid var(--ink); padding-left: 1rem; }
+.sk-years { list-style: none; padding: 1.6rem 0 0; margin: 0.5rem 0 0; border-top: 1px solid var(--ink); display: grid; gap: 1.2rem 1.6rem; }
+@media (min-width: 48rem) { .sk-years { grid-template-columns: repeat(5, 1fr); } }
+.sk-years li { font-size: 0.82rem; color: var(--ink-soft); line-height: 1.7; }
+.sk-years strong { display: block; color: var(--ink); font-family: var(--head); font-size: 0.92rem; }
+.sk-y { display: block; font-family: var(--display); font-size: 2.4rem; line-height: 1; color: var(--ink); margin-bottom: 0.4rem; font-variant-numeric: lining-nums; }
+
+h2.sk-h2[data-en] { font-size: clamp(1.5rem, 3vw, 2.4rem); letter-spacing: 0.04em; margin-bottom: 2rem; }
+h2.sk-h2[data-en]::before { font-size: clamp(2.6rem, 7vw, 5rem) !important; margin-bottom: 0.8rem; }
+.sk-lead { max-width: 44rem; margin: -0.6rem 0 2.4rem; }
+
+.sk-grid { display: grid; gap: 2.4rem 1.8rem; }
+@media (min-width: 40rem) { .sk-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 64rem) { .sk-grid { grid-template-columns: repeat(3, 1fr); } }
+.sk-card img, .sk-type { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+.sk-type { display: flex; align-items: flex-end; padding: 1rem 1.2rem; box-sizing: border-box; background: var(--sea-deep); color: #fff; font-family: var(--display); font-size: clamp(2rem, 4vw, 3rem); line-height: 1; letter-spacing: 0.02em; }
+.sk-card h3 { margin: 1rem 0 0.4rem; font-family: var(--display); font-size: 1.7rem; font-weight: 500; letter-spacing: 0.02em; }
+.sk-card h3 span { margin-left: 0.7rem; font-family: var(--head); font-size: 0.8rem; font-weight: 700; color: var(--ink-soft); letter-spacing: 0.1em; }
+.sk-card p { margin: 0; font-size: 0.9rem; }
+.sk-card .sk-addr { margin-top: 0.5rem; font-size: 0.76rem; color: var(--ink-soft); }
+
+.sk-impact { list-style: none; padding: 0; margin: 0; display: grid; gap: 0; border-top: 1px solid var(--ink); }
+@media (min-width: 48rem) { .sk-impact { grid-template-columns: repeat(3, 1fr); } .sk-impact li + li { border-left: 1px solid var(--line); } }
+.sk-impact li { padding: 1.6rem 1.4rem 1.6rem 0; display: grid; gap: 0.5rem; }
+@media (min-width: 48rem) { .sk-impact li + li { padding-left: 1.4rem; } }
+.sk-impact strong { font-family: var(--head); font-size: 1.15rem; }
+.sk-from { font-size: 0.86rem; color: var(--ink-soft); }
+.sk-to { font-family: var(--head); font-weight: 700; }
+.sk-to::before { content: "→ "; color: var(--sea); }
+
+.sk-roles { display: grid; gap: 2rem 3rem; border-top: 1px solid var(--ink); padding-top: 1.6rem; }
+@media (min-width: 48rem) { .sk-roles { grid-template-columns: 1fr 1fr; } }
+.sk-roles h3 { margin: 0.2rem 0 0.2rem; font-family: var(--head); font-size: 1.15rem; }
+.sk-tag { display: inline-block; margin: 0; padding: 0.1rem 0.6rem; border: 1px solid var(--ink); font-family: var(--head); font-weight: 700; font-size: 0.78rem; }
+.sk-role { margin: 0 0 0.6rem; font-size: 0.86rem; color: var(--sea); font-weight: 700; }
+
+.sk-core { display: grid; gap: 1.2rem 3rem; padding: 2rem 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--line); margin-bottom: 2.4rem; }
+@media (min-width: 60rem) { .sk-core { grid-template-columns: 1.2fr 1fr; } .sk-core-head { grid-column: 1 / -1; } }
+.sk-core-head { margin: 0; font-size: clamp(1.3rem, 2.4vw, 1.9rem); }
+.sk-core p { margin: 0; }
+.sk-nums { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem; margin: 0; }
+.sk-nums dt { font-family: var(--display); font-size: clamp(3.4rem, 7vw, 5rem); line-height: 1; font-variant-numeric: lining-nums; }
+.sk-nums dt small { font-family: var(--head); font-size: 0.9rem; font-weight: 700; margin-left: 0.2rem; }
+.sk-nums dd { margin: 0.5rem 0 0; font-size: 0.82rem; color: var(--ink-soft); }
+
+.sk-steps, .sk-skills { counter-reset: sk; list-style: none; padding: 0; margin: 0; display: grid; gap: 2rem 2rem; }
+@media (min-width: 48rem) { .sk-steps { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 64rem) { .sk-steps { grid-template-columns: repeat(4, 1fr); } .sk-skills { grid-template-columns: repeat(3, 1fr); gap: 2rem 3rem; } }
+.sk-steps li, .sk-skills li { counter-increment: sk; border-top: 1px solid var(--ink); padding-top: 1rem; font-size: 0.9rem; }
+.sk-steps li::before, .sk-skills li::before { content: counter(sk, decimal-leading-zero); display: block; font-family: var(--display); font-size: 2.6rem; line-height: 1; margin-bottom: 0.6rem; font-variant-numeric: lining-nums; }
+.sk-steps strong { display: block; font-family: var(--head); font-size: 1.05rem; margin-bottom: 0.4rem; }
+.sk-skills h3 { margin: 0 0 0.6rem; font-family: var(--head); font-size: 1.2rem; }
+.sk-skills p { margin: 0; line-height: 1.95; }
+
+.sk-menu { list-style: none; padding: 0; margin: 0; display: grid; border-top: 1px solid var(--ink); }
+@media (min-width: 48rem) { .sk-menu { grid-template-columns: repeat(2, 1fr); column-gap: 3rem; } }
+@media (min-width: 64rem) { .sk-menu { grid-template-columns: repeat(3, 1fr); } }
+.sk-menu li { padding: 1.2rem 0; border-bottom: 1px solid var(--line); font-size: 0.88rem; color: var(--ink-soft); }
+.sk-menu strong { display: block; color: var(--ink); font-family: var(--head); font-size: 1.05rem; margin-bottom: 0.3rem; }
+
+/* 2026-12-24 書体を本人サイト（takagake.github.io/tomowo）に合わせる：見出し＝しっぽり明朝 B1、本文＝Zen Kaku Gothic New。
+   ボタン・メニュー・小さな札は Zen Kaku Gothic New（--head）のまま。元に戻すときは _old/site_20261224_書体を変える前/ */
+:root {
+  --body: "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", sans-serif;
+  --mincho: "Shippori Mincho B1", "Yu Mincho", "Hiragino Mincho ProN", serif;
+}
+body { font-weight: 400; }
+main p, main li, main dd, main dt, main td, main th, .site-footer { letter-spacing: 0.08em; line-height: 2; }
+h1, h2, h3, h4,
+.intro-head, .case-lead-head, .work-h, .sk-head, .sk-h2 span, .sk-core-head,
+.sk-roles h3, .sk-skills h3, .sk-quote, .island-card-title, .figure-value, .price, .faq summary {
+  font-family: var(--mincho);
+  font-weight: 700;
+}
+.intro-head, .case-lead-head, .sk-head, .sk-h2 span, .sk-core-head { font-weight: 800; letter-spacing: 0.03em; }
+
+/* 2026-12-24 英字と数字だけは前の書体に戻す（利用者の指示）。日本語は明朝／Zen Kaku のまま。
+   本文の英字＝BIZ UDPGothic、見出しの英字＝Zen Kaku Gothic New（どちらも Google Fonts の英字だけの部分） */
+@font-face { font-family: "TG Latin Body"; font-weight: 400; font-display: swap; src: url(https://fonts.gstatic.com/s/bizudpgothic/v16/hES36X5pHAIBjmS84VL0Bue87nIGQEsPQAg.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "TG Latin Body"; font-weight: 700; font-display: swap; src: url(https://fonts.gstatic.com/s/bizudpgothic/v16/hESq6X5pHAIBjmS84VL0Bue85skjVWYtTSJBWQs.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "TG Latin Head"; font-weight: 700; font-display: swap; src: url(https://fonts.gstatic.com/s/zenkakugothicnew/v19/gNMVW2drQpDw0GjzrVNFf_valaDBcznOqodNWWPYTUtP2d4.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "TG Latin Head"; font-weight: 800 900; font-display: swap; src: url(https://fonts.gstatic.com/s/zenkakugothicnew/v19/gNMVW2drQpDw0GjzrVNFf_valaDBcznOqr9PWWPYTUtP2d4.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+:root {
+  --body: "TG Latin Body", "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", sans-serif;
+  --mincho: "TG Latin Head", "Shippori Mincho B1", "Yu Mincho", "Hiragino Mincho ProN", serif;
+}
+
+/* 2026-12-24 大きな見出しは前のゴシック（Zen Kaku Gothic New 900）に戻す（利用者の指示）。明朝は小さめの見出しだけ */
+h1.stream, .stream, .intro-head, .case-lead-head, .sk-head, .sk-h2 span, .sk-core-head {
+  font-family: var(--head);
+  font-weight: 900;
+  letter-spacing: 0.01em;
+}
+
+/* 2026-12-24 サービスのページ：料金の注記と、柱の中のリンク */
+.sk-price-note { margin-top: 1.4rem; font-family: var(--head); font-weight: 700; font-size: 0.95rem; }
+.sk-skills .link-more { font-size: 0.9rem; margin-top: 0.8rem; }
+.sk-menu a { color: var(--sea); margin-left: 0.4rem; }
+#ai, #marketing, #business { scroll-margin-top: 5rem; }
+
+/* 2026-12-24 サービス：導入できる AI の仕組みの例（6つの分類） */
+.ai-cases { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 2rem 2.4rem; margin-top: 1.8rem; }
+.ai-cases h4 { font-family: var(--head); font-weight: 900; font-size: 1.05rem; color: var(--sea); padding-bottom: 0.5rem; border-bottom: 1px solid rgba(16,36,58,.25); margin: 0 0 0.7rem; }
+.ai-cases ul { list-style: none; margin: 0; padding: 0; }
+.ai-cases li { font-size: 0.9rem; line-height: 1.8; padding: 0.3rem 0 0.3rem 1rem; position: relative; }
+.ai-cases li::before { content: ""; position: absolute; left: 0; top: 0.95rem; width: 0.4rem; height: 0.4rem; border-radius: 50%; background: var(--citrus); }

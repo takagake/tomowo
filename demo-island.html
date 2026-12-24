@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>見本：歩ける 3D の島｜TAKAGAKE</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="demo.css">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js"}}</script>
+<script type="module" src="island3d.js"></script>
+<!-- seo:start -->
+<meta name="robots" content="noindex">
+<!-- seo:end -->
+</head>
+<body class="embed embed-island">
+<!-- トップの島（island3d.js）と同じもの。地図からの切り替えは無く、最初から島を出す -->
+<section class="hero hero--video hero--island">
+  <div class="island-stage" data-island></div>
+  <aside class="island-card" aria-live="polite" hidden>
+    <p class="island-card-place"></p>
+    <p class="island-card-title"></p>
+    <p class="island-card-body"></p>
+    <a class="island-card-link" href="#" target="_blank" rel="noopener" hidden></a>
+  </aside>
+  <p class="island-hint" hidden>島をクリック・タップすると、そこへ歩きます。<span class="island-hint-keys">W A S D キーでも動けます。</span>光る目印に近づくと説明が出ます。</p>
+</section>
+</body>
+</html>

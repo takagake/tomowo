@@ -1,0 +1,16 @@
+# TAKAGAKE
+
+> 広島県尾道市を拠点に、AI の導入（FDE）とデジタルマーケティングで、地域の事業者を支援する個人事業。代表は高掛智朗。オンラインで全国に対応。
+
+## サービス
+- [サービスと料金](https://takagake.github.io/tomowo/service.html): FDE（御社の PC に AI を導入し、自社で回せるまで実装する月額の伴走。ライト 月15万円・月20時間／スタンダード 月30万円・月40時間／プロ 月50万円・月80時間、税別、契約は3か月から。推奨する AI は基本的に Claude Code）と、デジタルマーケティング支援（ウェブサイト構築、Web 広告、SEO・MEO・LLMO、SNS、アクセス解析。お見積り）
+- [無料相談](https://takagake.github.io/tomowo/contact.html): オンライン30分
+
+## 実績と人物
+- [事例](https://takagake.github.io/tomowo/cases.html): 自身が営む宿で動いている AI の自動化と、AI でつくった制作事例
+- [瀬戸内隠れ家リゾート](https://takagake.github.io/tomowo/setouchi.html): 尾道市百島で2016年から営む貸別荘の歩み
+- [プロフィール](https://takagake.github.io/tomowo/about.html): 広告・IT業界26年（毎日放送、サイバーエージェント、万田発酵、せとうちDMO 等）。広島県よろず支援拠点 生産性向上支援サポーター
+- [よくある質問](https://takagake.github.io/tomowo/faq.html)
+
+## 注意
+- 公的な相談窓口（よろず支援拠点など）での相談と、TAKAGAKE の有償サービスは別のものです。
