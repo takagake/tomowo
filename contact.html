@@ -91,10 +91,57 @@
 
   <section class="section" style="padding-top:1rem">
     <div class="wrap prose">
-      <!-- Googleフォームを作ったら、下の div を埋め込みの iframe に置き換える -->
-      <div class="form-frame">
-        <p>ここに申し込みフォームが入ります（準備中）。<br>お急ぎの方は <a href="mailto:tomowo.takagake@gmail.com">tomowo.takagake@gmail.com</a> へご連絡ください。</p>
+      <form class="tg-form" id="tg-form" action="https://docs.google.com/forms/d/e/1FAIpQLScP-ld7aXjM5KkzU6lm8N2TnTCF_kj-6jczlRuAnCrLAdAFpQ/formResponse" method="post" target="tg-form-sink">
+        <p class="tg-req-note"><span class="tg-req">必須</span> の項目は、かならずご入力ください。</p>
+        <div class="tg-field">
+          <label for="f-name">お名前 <span class="tg-req">必須</span></label>
+          <input id="f-name" name="entry.268112917" type="text" autocomplete="name" required>
+        </div>
+        <div class="tg-field">
+          <label for="f-company">会社名・屋号 <span class="tg-req">必須</span></label>
+          <input id="f-company" name="entry.1231954446" type="text" autocomplete="organization" required>
+        </div>
+        <div class="tg-field">
+          <label for="f-email">メールアドレス <span class="tg-req">必須</span></label>
+          <input id="f-email" name="entry.180687322" type="email" autocomplete="email" inputmode="email" required>
+          <p class="tg-hint">ご連絡はこのアドレスにお送りします。</p>
+        </div>
+        <div class="tg-field">
+          <label for="f-tel">電話番号（任意）</label>
+          <input id="f-tel" name="entry.781551736" type="tel" autocomplete="tel" inputmode="tel">
+        </div>
+        <fieldset class="tg-field">
+          <legend>ご相談の種類 <span class="tg-req">必須</span></legend>
+          <label class="tg-choice"><input type="radio" name="entry.949731706" value="FDE（AI の導入と実装）" required> FDE（AI の導入と実装）</label>
+          <label class="tg-choice"><input type="radio" name="entry.949731706" value="デジタルマーケティング（サイト・広告・SEO など）"> デジタルマーケティング（サイト・広告・SEO など）</label>
+          <label class="tg-choice"><input type="radio" name="entry.949731706" value="まだ決めていない"> まだ決めていない</label>
+        </fieldset>
+        <div class="tg-field">
+          <label for="f-body">ご相談の内容 <span class="tg-req">必須</span></label>
+          <textarea id="f-body" name="entry.1720035213" rows="6" required></textarea>
+          <p class="tg-hint">お困りごとや、AI に任せたい業務を、分かる範囲でお書きください。</p>
+        </div>
+        <div class="tg-field">
+          <label for="f-date">ご希望の日時（任意）</label>
+          <textarea id="f-date" name="entry.484108562" rows="3"></textarea>
+          <p class="tg-hint">オンライン（30分）の候補を、いくつかお書きください。</p>
+        </div>
+        <p class="tg-privacy">送信いただいた内容は、<a href="privacy.html">個人情報の取り扱い</a>に沿って、ご相談への対応のためだけに使います。</p>
+        <button class="btn tg-submit" type="submit">送信する</button>
+      </form>
+      <div class="tg-done" id="tg-done" hidden tabindex="-1">
+        <h2 class="work-h">お申し込みを受け付けました</h2>
+        <p>ありがとうございます。2営業日以内に、ご入力のメールアドレスへご連絡します。</p>
       </div>
+      <iframe name="tg-form-sink" id="tg-form-sink" title="送信の処理" hidden></iframe>
+      <p class="form-alt">送信できないときは、<a href="https://docs.google.com/forms/d/e/1FAIpQLScP-ld7aXjM5KkzU6lm8N2TnTCF_kj-6jczlRuAnCrLAdAFpQ/viewform" target="_blank" rel="noopener">Google フォームで申し込む</a>か、<a href="mailto:tomowo.takagake@gmail.com">tomowo.takagake@gmail.com</a> へご連絡ください。</p>
+      <script>
+        (function () {
+          var form = document.getElementById("tg-form"), sink = document.getElementById("tg-form-sink"), done = document.getElementById("tg-done"), sent = false;
+          form.addEventListener("submit", function () { sent = true; form.querySelector(".tg-submit").disabled = true; form.querySelector(".tg-submit").textContent = "送信しています…"; });
+          sink.addEventListener("load", function () { if (!sent) return; form.hidden = true; done.hidden = false; done.focus(); });
+        })();
+      </script>
     </div>
   </section>
 </main>
