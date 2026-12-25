@@ -447,5 +447,5 @@ h1.stream, .stream, .intro-head, .case-lead-head, .sk-head, .sk-h2 span, .sk-cor
   .hero--island.is-journey .journey-film > video, .hero--island.is-journey .journey-film > canvas { -webkit-mask-image: none; mask-image: none; }
   .hero--island.is-journey .hero-veil { background: linear-gradient(180deg, rgba(3, 7, 12, 0) 52%, rgba(3, 7, 12, 0.72) 68%, rgba(3, 7, 12, 0.92) 84%); }
   .jm-big { top: calc(62px * var(--k) + 6.2rem); bottom: auto; }
-  .hero--island.is-journey .journey-cue { top: 54svh; bottom: auto; }
+  .hero--island.is-journey .journey-cue { top: auto; bottom: 17rem; } /* 見出しの上に置く（画面の高さで位置が変わらないよう、下から測る） */
 }
