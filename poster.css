@@ -449,3 +449,7 @@ h1.stream, .stream, .intro-head, .case-lead-head, .sk-head, .sk-h2 span, .sk-cor
   .jm-big { top: calc(62px * var(--k) + 6.2rem); bottom: auto; }
   .hero--island.is-journey .journey-cue { top: auto; bottom: 17rem; } /* 見出しの上に置く（画面の高さで位置が変わらないよう、下から測る） */
 }
+
+/* トップの紹介文：サービス4本へのリンク（2026-12-25） */
+.intro-svc { font-size: 0.92rem; line-height: 1.9; margin-top: 1.4rem !important; }
+.intro-svc a { color: inherit; text-decoration: underline; text-underline-offset: 0.25em; text-decoration-thickness: 1px; white-space: nowrap; }
