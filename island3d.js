@@ -677,7 +677,6 @@ function init(data) {
     // 宿の紹介は、公式サイトの各宿のページ（2026-12-23 に確認）に書かれている事実だけ。料金は変わるので載せない
     { place: "瀬戸内隠れ家リゾート", title: "CIELA（シエラ）", body: "デッキを降りれば、すぐ目の前が砂浜。1日1組限定の一棟貸しで、8名様まで泊まれます。釣りやBBQ、焚き火を楽しめる、海辺の貸別荘です。", url: CIELA_URL, link: "CIELA のページを見る", x: CIELA.x, z: CIELA.z },
     { place: "瀬戸内隠れ家リゾート", title: "VIENA（ビエナ）", body: "瀬戸内の多島美を、ジャグジーから独り占め。海に面した50㎡のウッドデッキがある一棟貸しで、6名様まで泊まれます。", url: VIENA_URL, link: "VIENA のページを見る", x: VIENA.x, z: VIENA.z },
-    { place: "砂浜の先", title: "尾道から船で約25分", body: "高掛は尾道の市街地から船で島に通いながら、宿の仕事を AI の仕組みで回しています。", x: tip.x, z: tip.z },
     { place: "森の上", title: "次は、あなたの仕事の番です", body: "宿で動いている仕組みと同じ考え方で、地域の会社の業務の自動化をお手伝いします。まずは無料相談（30分）でお話を聞かせてください。", x: top.x, z: top.z }
   ];
   const gem = new THREE.OctahedronGeometry(0.5);
