@@ -468,3 +468,6 @@ h1.stream, .stream, .intro-head, .case-lead-head, .sk-head, .sk-h2 span, .sk-cor
 
 /* 事例のカードが4枚のときは 2×2 に並べる（2026-12-25） */
 @media (min-width: 36rem) { .work-grid.work-grid--4 { grid-template-columns: repeat(2, 1fr); max-width: 40rem; } }
+
+/* 事例の一覧の説明：スマホで2行になるときは、文の切れ目で折る（2026-12-25） */
+.cl-res .nb { display: inline-block; }
