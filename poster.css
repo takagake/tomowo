@@ -448,8 +448,9 @@ h1.stream, .stream, .intro-head, .case-lead-head, .sk-head, .sk-h2 span, .sk-cor
   .hero--island.is-journey .journey-film > video, .hero--island.is-journey .journey-film > canvas { -webkit-mask-image: none; mask-image: none; }
   .hero--island.is-journey .hero-veil { background: linear-gradient(180deg, rgba(3, 7, 12, 0) 52%, rgba(3, 7, 12, 0.72) 68%, rgba(3, 7, 12, 0.92) 84%); }
   .jm-big { top: calc(62px * var(--k) + 6.2rem); bottom: auto; }
-  .hero--island.is-journey .journey-cue { top: auto; bottom: 23.5rem; } /* 見出しの上に置く（画面の高さで位置が変わらないよう、下から測る。見出しの下の一行を足した分だけ上げた・2026-12-25） */
-  .hero--island .hero-lead { font-size: 0.86rem; line-height: 1.8; margin-bottom: 1.5rem; }
+  .hero--island.is-journey .journey-cue { top: auto; bottom: 24.25rem; } /* 見出しの上に置く（画面の高さで位置が変わらないよう、下から測る。見出しの下の一行を足した分だけ上げた・2026-12-25） */
+  .hero--island .hero-lead { font-size: 0.86rem; line-height: 1.7; margin-bottom: 1rem; }
+  .hero--island .hero-lead > span { display: block; } /* 文の切れ目で必ず改行する（Safari でも同じ。wbr は使わない） */
 }
 @media (min-width: 25rem) and (max-width: 39.99rem) {
   .hero--island.is-journey .journey-cue { bottom: 25rem; } /* 幅の広いスマホは見出しの文字が大きく、下の一行も3行になる分だけ上げる */
@@ -461,3 +462,6 @@ h1.stream, .stream, .intro-head, .case-lead-head, .sk-head, .sk-h2 span, .sk-cor
 /* トップの紹介文：サービス4本へのリンク（2026-12-25） */
 .intro-svc { font-size: 0.92rem; line-height: 1.9; margin-top: 1.4rem !important; }
 .intro-svc a { color: inherit; text-decoration: underline; text-underline-offset: 0.25em; text-decoration-thickness: 1px; white-space: nowrap; }
+
+/* トップの見出しの下の一行：言葉のまとまりの途中で折らない（2026-12-25） */
+.hero-lead .nb { display: inline-block; }
