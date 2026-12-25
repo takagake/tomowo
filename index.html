@@ -8,15 +8,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;500&family=Shippori+Mincho+B1:wght@500;600;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="poster.css">
+<link rel="stylesheet" href="style.css?v=20261225">
+<link rel="stylesheet" href="poster.css?v=20261225">
 <script src="field.js" defer></script>
 <script src="menu.js" defer></script>
 <script src="fx.js" defer></script>
-<script src="journey.js" defer></script>
+<script src="journey.js?v=20261225" defer></script>
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.js"}}</script>
-<script type="module" src="island3d.js"></script>
-<script type="module" src="journeymap.js"></script>
+<script type="module" src="island3d.js?v=20261225"></script>
+<script type="module" src="journeymap.js?v=20261225"></script>
 <!-- seo:start -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-52GJ3D6');</script>
 <link rel="canonical" href="https://takagake.github.io/tomowo/">
@@ -66,7 +66,7 @@
    "@id": "https://takagake.github.io/tomowo/#business",
    "name": "TAKAGAKE",
    "alternateName": "TAKAGAKE（高掛智朗）",
-   "description": "AI の導入（FDE）とデジタルマーケティングの支援。広島県尾道市を拠点に、オンラインで全国に対応。",
+   "description": "AI の導入（FDE）、デジタルマーケティング、ブランディング、地域事業開発と貸別荘の立ち上げの支援。広島県尾道市を拠点に、オンラインで全国に対応。",
    "url": "https://takagake.github.io/tomowo/",
    "image": "https://takagake.github.io/tomowo/images/og-profile.jpg",
    "logo": "https://takagake.github.io/tomowo/images/og-profile.jpg",
@@ -118,6 +118,24 @@
       "@type": "Offer",
       "itemOffered": {
        "@id": "https://takagake.github.io/tomowo/service.html#marketing"
+      }
+     },
+     {
+      "@type": "Offer",
+      "itemOffered": {
+       "@id": "https://takagake.github.io/tomowo/service.html#branding"
+      }
+     },
+     {
+      "@type": "Offer",
+      "itemOffered": {
+       "@id": "https://takagake.github.io/tomowo/service.html#regional"
+      }
+     },
+     {
+      "@type": "Offer",
+      "itemOffered": {
+       "@id": "https://takagake.github.io/tomowo/service.html#villa"
       }
      }
     ]
@@ -252,7 +270,49 @@
    "@id": "https://takagake.github.io/tomowo/service.html#marketing",
    "name": "デジタルマーケティング支援",
    "serviceType": "デジタルマーケティング",
-   "description": "ウェブサイトの構築、Web 広告の出稿・運用、SEO・MEO・LLMO、SNS の運用、アクセス解析。料金はお見積り。",
+   "description": "ウェブサイトの構築、LP・広告クリエイティブの改善、Web 広告の出稿・運用、SEO・MEO・LLMO、SNS・メディアの運営、アクセス解析。料金はお見積り。",
+   "provider": {
+    "@id": "https://takagake.github.io/tomowo/#business"
+   },
+   "areaServed": {
+    "@type": "Country",
+    "name": "日本"
+   }
+  },
+  {
+   "@type": "Service",
+   "@id": "https://takagake.github.io/tomowo/service.html#branding",
+   "name": "ブランディング支援",
+   "serviceType": "ブランディング",
+   "description": "強みとコンセプトの言語化、VI・ブランドのリニューアル、プロモーションの設計、クリエイティブの制作。料金はお見積り。",
+   "provider": {
+    "@id": "https://takagake.github.io/tomowo/#business"
+   },
+   "areaServed": {
+    "@type": "Country",
+    "name": "日本"
+   }
+  },
+  {
+   "@type": "Service",
+   "@id": "https://takagake.github.io/tomowo/service.html#regional",
+   "name": "地域事業開発の支援",
+   "serviceType": "地域事業開発",
+   "description": "遊休不動産の活用、観光商品・体験の開発、地域の事業の立ち上げ、観光・宿泊事業のコンサルティング、共同事業、講演。料金はお見積り。",
+   "provider": {
+    "@id": "https://takagake.github.io/tomowo/#business"
+   },
+   "areaServed": {
+    "@type": "Country",
+    "name": "日本"
+   }
+  },
+  {
+   "@type": "Service",
+   "@id": "https://takagake.github.io/tomowo/service.html#villa",
+   "name": "貸別荘の立ち上げ支援",
+   "serviceType": "宿泊事業の開業支援",
+   "description": "物件とコンセプトの見立て、事業計画と収支の試算、許可・届出の整理、予約の入口づくり、運営の仕組みづくり、開業後の集客と改善。料金はお見積り。",
    "provider": {
     "@id": "https://takagake.github.io/tomowo/#business"
    },

@@ -215,16 +215,18 @@ async function init() {
   let K = 0.6;
 
   // ---------- 大きさ ----------
-  let W = 1, Hh = 1, wide = true;
+  let W = 1, Hh = 1, wide = true, tall = false;
   // 地図の注視点の置き場。PC は左に見出しがあるので右寄り（約 68%）、宿に着く段で真ん中へ戻す。スマホは少し下（約 58%）
   function offsetView(u) {
     if (wide) { const f = 1.36 - 0.36 * smooth(0.62, 0.9, u); camera.aspect = (W * f) / Hh; camera.setViewOffset(W * f, Hh, 0, 0, W, Hh); }
+    else if (tall) { const f = 1 + 0.4 * smooth(0.62, 0.9, u); camera.aspect = (W * f) / (Hh * 1.2); camera.setViewOffset(W * f, Hh * 1.2, W * (f - 1), Hh * 0.2, W, Hh); } // スマホの縦長：注視点を上から約 40% に置き、下の見出しと重ならないようにする
     else { const f = 1 + 0.4 * smooth(0.62, 0.9, u); camera.aspect = (W * f) / (Hh * 1.16); camera.setViewOffset(W * f, Hh * 1.16, W * (f - 1), 0, W, Hh); } // 宿に着く段は、宿が右端に寄りすぎないよう左へ寄せる
   }
   function resize() {
     W = Math.max(1, film.clientWidth); Hh = Math.max(1, film.clientHeight);
     renderer.setSize(W, Hh, false);
     wide = W / Hh > 1 && !small;
+    tall = W / Hh < 0.8; // スマホの縦長の画面
     camera.updateProjectionMatrix();
     K = Math.min(Hh / 1080, frame.clientWidth / 1100);
     hud.style.setProperty("--k", K.toFixed(3));
@@ -247,7 +249,8 @@ async function init() {
     const v = viewAt(u);
     const a = (v.hdg * Math.PI) / 180, b = (v.tilt * Math.PI) / 180, [x, y, z] = v.target;
     camera.fov = v.fov; offsetView(u); camera.updateProjectionMatrix();
-    camera.position.set(x - Math.sin(a) * Math.cos(b) * v.dist, y + Math.sin(b) * v.dist, z + Math.cos(a) * Math.cos(b) * v.dist);
+    const dist = v.dist * (tall ? 1.3 : 1); // 縦長は横の見える幅が狭いので、少し引いて写す
+    camera.position.set(x - Math.sin(a) * Math.cos(b) * dist, y + Math.sin(b) * dist, z + Math.cos(a) * Math.cos(b) * dist);
     camera.lookAt(x, y, z); camera.updateMatrixWorld();
     scene.fog.near = v.fogN; scene.fog.far = v.fogF;
     world.scale.set(1, v.exag, 1);
