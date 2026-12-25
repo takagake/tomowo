@@ -465,3 +465,6 @@ h1.stream, .stream, .intro-head, .case-lead-head, .sk-head, .sk-h2 span, .sk-cor
 
 /* トップの見出しの下の一行：言葉のまとまりの途中で折らない（2026-12-25） */
 .hero-lead .nb { display: inline-block; }
+
+/* 事例のカードが4枚のときは 2×2 に並べる（2026-12-25） */
+@media (min-width: 36rem) { .work-grid.work-grid--4 { grid-template-columns: repeat(2, 1fr); max-width: 40rem; } }
