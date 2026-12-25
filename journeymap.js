@@ -249,7 +249,8 @@ async function init() {
     const v = viewAt(u);
     const a = (v.hdg * Math.PI) / 180, b = (v.tilt * Math.PI) / 180, [x, y, z] = v.target;
     camera.fov = v.fov; offsetView(u); camera.updateProjectionMatrix();
-    const dist = v.dist * (tall ? 1.3 : 1); // 縦長は横の見える幅が狭いので、少し引いて写す
+    // 縦長は横の見える幅が狭いので、少し引いて写す。最初の全体図（尾道港〜百島）は、両端の札が入るようさらに引く
+    const dist = v.dist * (tall ? lerp(1.8, 1.3, smooth(0.18, 0.26, u)) : 1);
     camera.position.set(x - Math.sin(a) * Math.cos(b) * dist, y + Math.sin(b) * dist, z + Math.cos(a) * Math.cos(b) * dist);
     camera.lookAt(x, y, z); camera.updateMatrixWorld();
     scene.fog.near = v.fogN; scene.fog.far = v.fogF;
@@ -324,17 +325,17 @@ async function init() {
     const gone = RT * rgo, lgone = LT * landK;
     if (shot === "area") {
       fixed("stats-l", "jm-stats-l", g("ELEVATION TILES") + "&nbsp; " + M.tiles + "<br>" + g("CONTOUR SEGMENTS") + "&nbsp; " + n(M.contourSegs) + "<br>" + g("HIGHEST POINT") + "&nbsp; " + n(M.maxM, 1) + " M");
-      tag("onomichi", st("尾道駅前桟橋"), wide ? 90 : -90, -120, "ONOMICHI PORT", "DEPARTURE"); // PC は見出しの裏に隠れないよう右へ出す
+      tag("onomichi", st("尾道駅前桟橋"), (wide || tall) ? 90 : -90, -120, "ONOMICHI PORT", "DEPARTURE"); // PC は見出しの裏に隠れないよう右へ出す。スマホの縦長も、点が左端に来るので右へ出す
       tag("momoshima", P([M.momoshima[0], 60, M.momoshima[1]]), -60, 235, "MOMOSHIMA", n(M.islandAreaKm2, 2) + " KM² / PEAK " + n(M.islandMaxM, 1) + " M", O, show(tA, 0.25));
     }
-    if (shot === "route") {
+    if (shot === "route") { // スマホの縦長では、左端の港の札は右へ、右端の福田港の札は左へ出して、画面からはみ出さないようにする
       fixed("stats-r", "jm-stats-r", g("ROUTE") + "&nbsp; " + km(RT) + "<br>" + g("RUN") + "&nbsp; " + km(gone) + "<br>" + g("TO GO") + '&nbsp; <span class="o">' + km(RT - gone) + "</span>");
       reticle(P(rHead), 30);
       const so = st("尾道駅前桟橋");
-      tag("onomichi", so, -70, -90, "ONOMICHI PORT", "", WH, clamp((Hh * 0.87 - (so.y - 90 * k)) / (40 * k)));
-      tag("tosaki", st("戸崎港"), -60, -110, "TOSAKI", km(cum[0]));
-      tag("michigoe", st("満越港"), -50, -90, "MICHIGOE", km(cum[2]));
-      tag("fukuda", st("福田港"), 90, -80, "FUKUDA / MOMOSHIMA", km(cum[3]));
+      tag("onomichi", so, tall ? 70 : -70, -90, "ONOMICHI PORT", "", WH, clamp((Hh * 0.87 - (so.y - 90 * k)) / (40 * k)));
+      tag("tosaki", st("戸崎港"), tall ? 60 : -60, -110, "TOSAKI", km(cum[0]));
+      tag("michigoe", st("満越港"), tall ? 50 : -50, -90, "MICHIGOE", km(cum[2]));
+      tag("fukuda", st("福田港"), tall ? -90 : 90, -80, "FUKUDA / MOMOSHIMA", km(cum[3]));
     }
     if (shot === "target") {
       reticle(st("福田港"), 46);
