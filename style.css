@@ -609,6 +609,17 @@ html:not(.js) [data-v]:empty::before { content: attr(data-v); }
   .hero--island.is-journey .journey-rail { left: auto; right: 1.25rem; top: 1.1rem; width: min(36rem, 48%); font-size: 0.78rem; }
   .hero--island.is-journey .journey-cue { left: 65%; bottom: 4.2rem; }
 }
+/* 地図はドラッグで回せる（journey.js）。スマホでは横に動かすと回り、縦に動かすとページが進む */
+.hero--island.is-journey .journey-film.has-map:not(.use-video) { cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+.hero--island.is-journey .journey-film.is-turning { cursor: grabbing !important; }
+.journey-turn { display: none; }
+@media (min-width: 56.25rem) and (hover: hover) {
+  .hero--island.is-journey .journey-film.has-map:not(.use-video) ~ .journey-turn {
+    display: block; position: absolute; z-index: 3; left: 65%; bottom: 2.2rem; transform: translateX(-50%); margin: 0;
+    color: rgba(255, 255, 255, 0.8); font-size: 0.78rem; letter-spacing: 0.06em; white-space: nowrap; pointer-events: none; transition: opacity 0.4s;
+  }
+  .hero--island.is-moving .journey-turn, .hero--island.is-arrived .journey-turn, .hero--island.has-turned .journey-turn { opacity: 0; }
+}
 /* プログラムで描く地図（journeymap.js）。予備の動画は、地図を描けないときだけ出す */
 .journey-film video { visibility: hidden; }
 .journey-film.use-video video { visibility: visible; }

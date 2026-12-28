@@ -3,6 +3,7 @@
 // - 地図は journeymap.js がプログラムで描く。ここはスクロールから進み具合 u（0〜1）を計算して "journey-frame" で渡す
 // - 地図を描けないとき（"journeymap-fail"、または描画の部品が動かないとき）は、予備の動画 media/journey-*.mp4 を使う
 // - 動きを減らす設定のとき、JavaScript が無いときは、今までどおり島だけを出す
+// - 地図はドラッグで回せる（"journey-orbit" で角度を渡す）。スクロールすると、元の向きに戻りながら進む
 // - 3D の島へは CustomEvent "journey"（detail.island = 島を描いてよいか）で知らせる
 (function () {
   "use strict";
@@ -124,6 +125,39 @@
     return len > 0 ? clamp((top - r.top) / len) : 0;
   }
 
+  // ---------- ドラッグで地図を回す ----------
+  var orbit = { yaw: 0, tilt: 0 }, grab = null, back = false;
+  function turn() { document.dispatchEvent(new CustomEvent("journey-orbit", { detail: orbit })); }
+  film.addEventListener("pointerdown", function (e) {
+    if (mode !== "map" || off || grab || e.button || hero.classList.contains("is-arrived")) return;
+    grab = { id: e.pointerId, x: e.clientX, y: e.clientY, yaw: orbit.yaw, tilt: orbit.tilt, on: false };
+    film.setPointerCapture(e.pointerId);
+  });
+  film.addEventListener("pointermove", function (e) {
+    if (!grab || e.pointerId !== grab.id) return;
+    var dx = e.clientX - grab.x, dy = e.clientY - grab.y;
+    if (!grab.on) {
+      if (Math.hypot(dx, dy) < 6) return;
+      if (e.pointerType === "touch" && Math.abs(dy) >= Math.abs(dx)) { grab = null; return; } // 指の縦の動きは、ページを進める操作
+      grab.on = true; back = false;
+      film.classList.add("is-turning"); hero.classList.add("has-turned");
+    }
+    orbit.yaw = grab.yaw - (dx / film.clientWidth) * 200;
+    orbit.tilt = Math.max(-30, Math.min(60, grab.tilt + (dy / film.clientHeight) * 90));
+    turn();
+  });
+  function drop(e) { if (grab && e.pointerId === grab.id) { grab = null; film.classList.remove("is-turning"); } }
+  film.addEventListener("pointerup", drop);
+  film.addEventListener("pointercancel", drop);
+  // スクロールが始まったら、元の向きへ戻す（近いほうの回り方で）
+  function unturn() {
+    if (!orbit.yaw && !orbit.tilt) { back = false; return; }
+    if (!back) { back = true; orbit.yaw = ((orbit.yaw + 180) % 360 + 360) % 360 - 180; }
+    orbit.yaw *= 0.86; orbit.tilt *= 0.86;
+    if (Math.abs(orbit.yaw) < 0.05 && Math.abs(orbit.tilt) < 0.05) { orbit.yaw = orbit.tilt = 0; back = false; }
+    turn();
+  }
+
   var shown = null;      // 島を描かせているか
   var smooth = 0;        // 画面に出している地図の位置（0〜1）
   var lastP = -1, lastU = -1;
@@ -136,6 +170,7 @@
     if (Math.abs(goal - smooth) < 0.0005) smooth = goal;
 
     if (mode === "map") {
+      if (!(grab && grab.on) && (back || smooth !== lastU)) unturn();
       // 島に切り替え終わったら、地図は描かない
       if (smooth !== lastU && p < FADE_TO) {
         lastU = smooth;

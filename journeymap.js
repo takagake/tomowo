@@ -3,6 +3,7 @@
 // - データ: media/map/（元の public/data/ を、座標 1m 単位の整数に丸め、細い等高線を高さで間引き、gzip にしたもの）
 // - 進み具合 u（0〜1）は journey.js がスクロールから計算して "journey-frame" で渡す。ここは描くだけ
 // - 準備ができたら "journeymap-ready"、描けないときは "journeymap-fail" を送る（journey.js が動画に切り替える）
+// - 見本のページ（demo-briefing.html）だけが、ドラッグの量を "journey-orbit"（yaw=横の向き, tilt=見下ろす角度。度）で渡す。トップは送らないので 0 のまま
 // - 文字は日本語でページの要素として出す。港の英語の読みと距離の数字は出さない（未確認のため）
 import * as THREE from "three";
 import { LineSegments2 } from "./vendor/three/addons/lines/LineSegments2.js";
@@ -242,16 +243,25 @@ async function init() {
     return { x: (v3.x + 1) / 2 * W, y: (1 - v3.y) / 2 * Hh, ok: v3.z < 1 && v3.z > -1 };
   }
 
+  // カメラが山の中に入らないよう、真下の地形の高さを調べる（見る人が回したときだけ使う）
+  function groundAt(x, z) {
+    const t = d.meta.grid, i = Math.round((x - t.x) / t.step), j = Math.round((z - t.z) / t.step);
+    return i < 0 || j < 0 || i >= t.w || j >= t.h ? 0 : Math.max(0, d.terrain[j * t.w + i] / 10);
+  }
+  const orbit = { yaw: 0, tilt: 0 };
+
   let lastU = 0, drawn = -1;
   function draw(u, force) {
     if (!force && Math.abs(u - drawn) < 0.0002) return;
     drawn = u;
-    const v = viewAt(u);
+    const v = viewAt(u), turned = orbit.yaw !== 0 || orbit.tilt !== 0;
+    if (turned) { v.hdg += orbit.yaw; v.tilt = Math.max(15, Math.min(85, v.tilt + orbit.tilt)); }
     const a = (v.hdg * Math.PI) / 180, b = (v.tilt * Math.PI) / 180, [x, y, z] = v.target;
     camera.fov = v.fov; offsetView(u); camera.updateProjectionMatrix();
     // 縦長は横の見える幅が狭いので、少し引いて写す。最初の全体図（尾道港〜百島）は、両端の札が入るようさらに引く
     const dist = v.dist * (tall ? lerp(1.8, 1.3, smooth(0.18, 0.26, u)) : 1);
     camera.position.set(x - Math.sin(a) * Math.cos(b) * dist, y + Math.sin(b) * dist, z + Math.cos(a) * Math.cos(b) * dist);
+    if (turned) camera.position.y = Math.max(camera.position.y, groundAt(camera.position.x, camera.position.z) * v.exag + 60);
     camera.lookAt(x, y, z); camera.updateMatrixWorld();
     scene.fog.near = v.fogN; scene.fog.far = v.fogF;
     world.scale.set(1, v.exag, 1);
@@ -320,7 +330,7 @@ async function init() {
     fixed("code", "jm-code", SHOTS[shot].code, "always");
     box("title", "jm-title", frame).textContent = "MOMOSHIMA BRIEFING";
     const ex = Math.round(v.exag * 10) / 10;
-    fixed("rng", "jm-rng", g("RNG ") + km(v.dist) + g("&nbsp; TILT ") + n(v.tilt) + g("&nbsp; HDG ") + String(Math.round(v.hdg)).padStart(3, "0") + g("&nbsp; VERT ") + "×" + n(ex, ex % 1 ? 1 : 0), "always");
+    fixed("rng", "jm-rng", g("RNG ") + km(v.dist) + g("&nbsp; TILT ") + n(v.tilt) + g("&nbsp; HDG ") + String(((Math.round(v.hdg) % 360) + 360) % 360).padStart(3, "0") + g("&nbsp; VERT ") + "×" + n(ex, ex % 1 ? 1 : 0), "always");
 
     const gone = RT * rgo, lgone = LT * landK;
     if (shot === "area") {
@@ -334,6 +344,7 @@ async function init() {
       const so = st("尾道駅前桟橋");
       tag("onomichi", so, tall ? 70 : -70, -90, "ONOMICHI PORT", "", WH, clamp((Hh * 0.87 - (so.y - 90 * k)) / (40 * k)));
       tag("tosaki", st("戸崎港"), tall ? 60 : -60, -110, "TOSAKI", km(cum[0]));
+      tag("uta", st("歌港"), tall ? 70 : -90, -15, "UTA", km(cum[1])); // 向島側。戸崎港の対岸で近いので、札は戸崎より下に出す
       tag("michigoe", st("満越港"), tall ? 50 : -50, -90, "MICHIGOE", km(cum[2]));
       tag("fukuda", st("福田港"), tall ? -90 : 90, -80, "FUKUDA / MOMOSHIMA", km(cum[3]));
     }
@@ -363,6 +374,7 @@ async function init() {
   }
 
   document.addEventListener("journey-frame", (e) => { lastU = e.detail.u; draw(lastU); });
+  document.addEventListener("journey-orbit", (e) => { orbit.yaw = e.detail.yaw; orbit.tilt = e.detail.tilt; draw(lastU, true); });
   resize();
   draw(0, true);
   film.classList.add("has-map");

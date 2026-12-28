@@ -6,9 +6,9 @@
 <meta name="robots" content="noindex">
 <title>見本：作戦会議風の道のり｜TAKAGAKE</title>
 <link rel="stylesheet" href="style.css?v=20261225">
-<link rel="stylesheet" href="demo.css">
+<link rel="stylesheet" href="demo.css?v=20261228">
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.js"}}</script>
-<script type="module" src="journeymap.js"></script>
+<script type="module" src="journeymap.js?v=20261228"></script>
 <!-- seo:start -->
 <meta name="robots" content="noindex">
 <!-- seo:end -->
@@ -20,6 +20,7 @@
     <video muted playsinline loop preload="none" src="media/journey-720.mp4" disablepictureinpicture></video>
   </div>
 </section>
+<p class="demo-hint" hidden>ドラッグすると、地図を回せます</p>
 <div class="demo-ctl">
   <button type="button" class="demo-play" aria-pressed="true">一時停止</button>
   <input type="range" min="0" max="1000" value="0" aria-label="道のりの進み具合">
@@ -50,6 +51,44 @@
   });
   rng.addEventListener("input", () => { u = rng.value / 1000; hold = 0; send(); });
   rng.addEventListener("pointerdown", () => { if (playing) btn.click(); });
+  // ドラッグで地図を回す。触ったら進むのを止め、「再生」を押すと元の向きに戻って続きから進む
+  const hint = document.querySelector(".demo-hint"), orbit = { yaw: 0, tilt: 0 };
+  let grab = null, back = 0;
+  const turn = () => document.dispatchEvent(new CustomEvent("journey-orbit", { detail: orbit }));
+  const restore = () => {
+    orbit.yaw *= 0.86; orbit.tilt *= 0.86;
+    if (Math.abs(orbit.yaw) < 0.05 && Math.abs(orbit.tilt) < 0.05) { orbit.yaw = orbit.tilt = 0; back = 0; }
+    else back = requestAnimationFrame(restore);
+    turn();
+  };
+  document.addEventListener("journeymap-ready", () => { hint.hidden = false; film.classList.add("can-turn"); });
+  film.addEventListener("pointerdown", (e) => {
+    if (!ready || video || grab || e.button) return;
+    cancelAnimationFrame(back); back = 0;
+    grab = { id: e.pointerId, x: e.clientX, y: e.clientY, yaw: orbit.yaw, tilt: orbit.tilt };
+    film.setPointerCapture(e.pointerId);
+  });
+  film.addEventListener("pointermove", (e) => {
+    if (!grab || e.pointerId !== grab.id) return;
+    const dx = e.clientX - grab.x, dy = e.clientY - grab.y;
+    if (!film.classList.contains("is-turning")) {
+      if (Math.hypot(dx, dy) < 6) return;    // 押しただけのときは止めない
+      if (e.pointerType === "touch" && Math.abs(dy) >= Math.abs(dx)) { grab = null; return; }    // 指の縦の動きは、ページを進める操作
+      film.classList.add("is-turning"); hint.hidden = true;
+      if (playing) btn.click();
+    }
+    orbit.yaw = grab.yaw - (dx / film.clientWidth) * 200;
+    orbit.tilt = Math.max(-30, Math.min(60, grab.tilt + (dy / film.clientHeight) * 90));
+    turn();
+  });
+  const drop = (e) => { if (grab && e.pointerId === grab.id) { grab = null; film.classList.remove("is-turning"); } };
+  film.addEventListener("pointerup", drop);
+  film.addEventListener("pointercancel", drop);
+  btn.addEventListener("click", () => {
+    if (!playing || video || !(orbit.yaw || orbit.tilt)) return;
+    orbit.yaw = ((orbit.yaw + 180) % 360 + 360) % 360 - 180;    // 近いほうの向きから戻す
+    cancelAnimationFrame(back); restore();
+  });
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) { playing = false; btn.setAttribute("aria-pressed", "false"); btn.textContent = "再生"; }
   requestAnimationFrame(tick);
 })();
