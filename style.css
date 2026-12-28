@@ -386,6 +386,9 @@ td.num { white-space: nowrap; font-weight: 700; }
 /* 見出しの書き出し（fx.js が1文字ずつ on を付ける） */
 .hero h1 span.ch { display: inline; }
 .hero h1 span.caret { display: inline-block; }
+/* 書き出しが始まる前に見出しが一度全部出て消える、を防ぐ。fx.js が動かないときも 2.5 秒で必ず出す */
+.hero--island.is-journey h1.stream:not(.is-streaming) { animation: stream-late 1ms 2.5s both; }
+@keyframes stream-late { from { opacity: 0; } to { opacity: 1; } }
 .stream.is-streaming .ch { opacity: 0; filter: blur(8px); }
 .stream.is-streaming .ch.on { opacity: 1; filter: none; transition: opacity 0.4s ease-out, filter 0.5s ease-out; }
 .caret {
@@ -547,7 +550,7 @@ html:not(.js) [data-v]:empty::before { content: attr(data-v); }
   pointer-events: none; transition: opacity 0.8s 2.5s;
 }
 .island-hint.is-used { opacity: 0; }
-@media (hover: none) { .island-hint-keys { display: none; } }
+@media (hover: none) { .island-hint-keys, .island-hint-more { display: none; } }
 @media (min-width: 60rem) { .island-hint { left: auto; right: 2rem; transform: none; top: 1.25rem; } }
 .hero--island .hero-credit { color: rgba(255, 255, 255, 0.85); max-width: calc(100% - 11rem); line-height: 1.5; }
 @media (max-width: 59.99rem) {
@@ -567,7 +570,9 @@ html:not(.js) [data-v]:empty::before { content: attr(data-v); }
 
 /* ===== 2026-12-23 追加：最初の画面の「道のり」（journey.js）。スクロールで尾道港→百島の宿へ進み、着いたら 3D の島へ ===== */
 .journey-film, .journey-rail, .journey-cue, .credit-film { display: none; }
-.hero--island.is-journey { position: sticky; z-index: 1; background: #04080b; }
+.hero--island.is-journey { position: sticky; z-index: 1; background: #04080b; min-height: calc(100svh - 4.5rem); }
+/* スマホでアドレスバーが縮んだとき、最初の画面の下に出るすき間を同じ暗い色にする */
+@media (hover: none) { .journey-track { background: linear-gradient(#04080b 60%, #061016); } }
 .hero--island.is-journey .journey-film { display: block; position: absolute; inset: 0; background: #04080b; }
 .journey-film video { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 42% 50%; }
 .hero--island.is-journey:not(.is-arrived) .island-stage { opacity: 0; }
@@ -613,8 +618,53 @@ html:not(.js) [data-v]:empty::before { content: attr(data-v); }
 .hero--island.is-journey .journey-film.has-map:not(.use-video) { cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
 .hero--island.is-journey .journey-film.is-turning { cursor: grabbing !important; }
 .journey-turn { display: none; }
-/* 右下のボタン：地図の場面は「向きを戻す」、島に着いたら「動きを止める」（止まるのは島の動きだけなので） */
-.hero--island.is-journey:not(.is-arrived) .journey-film.has-map:not(.use-video) ~ .hero-pause { display: none; }
+/* 右下：地図の場面は「向きを戻す」、島に着いたら人を動かすコントローラー */
+/* 白くて丸いゲーム機ふう：左に十字キー、右に A（ジャンプ）・B（あいさつ） */
+.island-pad {
+  display: none; position: absolute; right: 1.25rem; bottom: 1.1rem; z-index: 3; width: 11.4rem; height: 6.4rem; border-radius: 3.2rem;
+  background: linear-gradient(180deg, #ffffff 0%, #fdf6e6 55%, #f3e6cb 100%); border: 2px solid #fff;
+  box-shadow: 0 0.32rem 0 #d9c7a3, 0 0.8rem 1.3rem rgba(4, 24, 30, 0.38), inset 0 -0.35rem 0.6rem rgba(190, 160, 105, 0.28);
+  touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+}
+.hero--island.is-3d .island-pad { display: block; }
+.hero--island.is-journey:not(.is-arrived) .island-pad { display: none; }
+/* 十字キー（押せる範囲は丸く広め）。倒した側へ少し沈む */
+.pad-stick { position: absolute; left: 0.3rem; top: 0.3rem; width: 5.5rem; height: 5.5rem; border-radius: 50%; background: radial-gradient(circle, #e9dcc0 0 62%, transparent 63%); cursor: pointer; perspective: 14rem; }
+.pad-stick b { position: absolute; inset: 0.95rem; transition: transform 0.12s; pointer-events: none; filter: drop-shadow(0 0.16rem 0 #20272c); }
+.pad-stick b::before, .pad-stick b::after { content: ""; position: absolute; border-radius: 0.38rem; background: #434d55; }
+.pad-stick b::before { left: 33.3%; right: 33.3%; top: 0; bottom: 0; }
+.pad-stick b::after { top: 33.3%; bottom: 33.3%; left: 0; right: 0; }
+.pad-stick i { position: absolute; z-index: 1; left: 50%; top: 50%; width: 0; height: 0; margin: -0.18rem 0 0 -0.25rem; border: solid transparent; border-width: 0 0.25rem 0.34rem; border-bottom-color: rgba(255, 255, 255, 0.75); }
+.pad-stick .u { transform: translateY(-1.2rem); }
+.pad-stick .r { transform: rotate(90deg) translateY(-1.2rem); }
+.pad-stick .d { transform: rotate(180deg) translateY(-1.2rem); }
+.pad-stick .l { transform: rotate(270deg) translateY(-1.2rem); }
+/* A・B ボタン */
+.pad-btn {
+  position: absolute; width: 2.35rem; height: 2.35rem; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+  font: 700 1rem/1 "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Arial Rounded MT Bold", sans-serif; color: #fff; transition: transform 0.06s, box-shadow 0.06s;
+}
+.pad-btn::after { content: ""; position: absolute; inset: -0.25rem; border-radius: 50%; } /* 指で押しやすいよう、当たりを広げる */
+.pad-a { right: 0.6rem; top: 0.75rem; background: radial-gradient(circle at 35% 28%, #ff9d8f, #ef5a4a 60%); box-shadow: 0 0.24rem 0 #b53a2d; }
+.pad-b { right: 2.55rem; top: 3.1rem; background: radial-gradient(circle at 35% 28%, #7fdcd6, #1fa9a5 60%); box-shadow: 0 0.24rem 0 #0f7673; }
+.pad-btn.is-on { transform: translateY(0.18rem); box-shadow: 0 0.06rem 0 rgba(0, 0, 0, 0.45); }
+/* あいさつできる人が近くにいるとき、B を光らせて知らせる */
+.island-pad.is-near .pad-b::before { content: ""; position: absolute; inset: -0.28rem; border-radius: 50%; border: 0.16rem solid #1fa9a5; animation: pad-near 1.1s ease-out infinite; }
+@keyframes pad-near { from { transform: scale(0.92); opacity: 1; } to { transform: scale(1.3); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .island-pad.is-near .pad-b::before { animation: none; } }
+/* あいさつの吹き出し（場所は island3d.js が人の頭の上に合わせる） */
+.island-say {
+  position: absolute; left: 0; top: 0; z-index: 3; padding: 0.42rem 0.85rem; border-radius: 1.1rem; background: #fff; color: #25343b; white-space: nowrap; pointer-events: none;
+  font: 700 0.92rem/1.4 "Zen Kaku Gothic New", "Hiragino Maru Gothic ProN", "Hiragino Sans", sans-serif; box-shadow: 0 0.35rem 1rem rgba(4, 24, 30, 0.3); opacity: 0; transition: opacity 0.18s;
+}
+.island-say::after { content: ""; position: absolute; left: calc(50% + var(--tail, 0px)); bottom: -0.42rem; margin-left: -0.45rem; border: solid transparent; border-width: 0.5rem 0.45rem 0; border-top-color: #fff; }
+.island-say.is-in { opacity: 1; }
+/* スマホでは説明のカードが人を隠すので、あいさつの間だけ引っ込める */
+@media (max-width: 59.99rem) { .hero--island.is-talking .island-card { opacity: 0; pointer-events: none; } }
+.hero--island.is-journey:not(.is-arrived) .island-say { display: none; }
+@media (max-width: 26rem) { .island-pad { right: 0.75rem; } }
+/* 説明のカードは、コントローラーの上に出す */
+@media (min-width: 60rem) { .hero--island .island-card { bottom: 9.2rem; } }
 .journey-reset {
   position: absolute; right: 1.25rem; bottom: 1.1rem; z-index: 3;
   font: inherit; font-size: 0.78rem; color: #fff; background: rgba(0, 0, 0, 0.35);
@@ -634,6 +684,9 @@ html:not(.js) [data-v]:empty::before { content: attr(data-v); }
 .journey-film.use-video video { visibility: visible; }
 .journey-film.use-video .journey-canvas, .journey-film.use-video .journey-hud { display: none; }
 .journey-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+/* 地図は、描けてからふわっと出す（黒からの急な切り替わりを見せない） */
+.journey-canvas, .journey-hud { transition: opacity 0.6s; }
+.journey-film:not(.has-map) .journey-canvas, .journey-film:not(.has-map) .journey-hud { opacity: 0; }
 .journey-hud { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .journey-film::after {
   content: ""; position: absolute; inset: 0; pointer-events: none;
@@ -686,7 +739,7 @@ html:not(.js) [data-v]:empty::before { content: attr(data-v); }
 .jm-tag b { display: block; font-weight: 400; font-size: max(calc(26px * var(--k)), 0.72rem); }
 .jm-tag small { display: block; font-size: max(calc(19px * var(--k)), 0.58rem); color: #8ba3b8; }
 /* 地図のときは、日本語の道のり表示の代わりに HUD の通過一覧を使う（読み上げには残す） */
-.journey-film.has-map:not(.use-video) ~ .journey-rail { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); padding: 0; border: 0; }
+.journey-film:not(.use-video) ~ .journey-rail { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); padding: 0; border: 0; }
 @media (min-width: 60rem) { .jm-frame { left: 30%; } }
 @media (max-width: 59.99rem) {
   .jm-ways, .jm-rng, .jm-stats-l { display: none !important; }

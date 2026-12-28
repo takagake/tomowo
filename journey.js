@@ -73,9 +73,18 @@
   setTimeout(function () { if (mode === "wait" && !window.__journeyMapLoading) useVideo(); }, 1500);
 
   // スクロールの長さと、見出しを貼り付けておく位置
+  // スマホでは、アドレスバーが出ているときの高さ（100svh）で固定する。フリックでバーが伸び縮みするたびに
+  // 大きさを変えると、地図と島が描き直しになってチラつくため（2026-12-28）
+  var probe = null;
+  if (matchMedia("(hover: none)").matches && window.CSS && CSS.supports && CSS.supports("height", "100svh")) {
+    probe = document.createElement("div");
+    probe.setAttribute("aria-hidden", "true");
+    probe.style.cssText = "position:absolute;left:0;top:0;width:0;height:100svh;visibility:hidden;pointer-events:none";
+    document.body.appendChild(probe);
+  }
   function layout() {
     if (off) return;
-    var vh = innerHeight;
+    var vh = (probe && probe.offsetHeight) || innerHeight;
     var hh = header ? header.offsetHeight : 0;
     // 貼り付けている間、最初の画面が画面の高さいっぱいになるようにする（下に白い余白を出さない）
     hero.style.minHeight = vh - hh + "px";

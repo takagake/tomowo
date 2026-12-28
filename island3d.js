@@ -3,7 +3,8 @@
 // 色づかいは模型の風合いのまま。CIELA・VIENA は写真を見て形と色を作った。ほかの家の屋根の色・高さは簡略化した推定。
 // 人物はクリック・タップした場所へ歩き、光る目印に近づくと説明が出る（CIELA・VIENA は宿の紹介）。宿の建物をクリックすると宿の公式ページを新しいタブで開く。
 // 部品: three.js 0.188.0（vendor/three/、MIT ライセンス）。3D が使えない端末・データを読めないときは何もしない（CSS の背景写真が見える）。
-// 動きを減らす設定・「動きを止める」では、波や目印の動きを止め、人物を動かしたときだけ描き直す。
+// 右下のコントローラー（.island-pad）でも動かせる。十字キーで歩き、A でジャンプ、B で近くの人とあいさつ。
+// 動きを減らす設定では、波や目印の動きを止め、人物を動かしたときだけ描き直す。
 // データは build_island_data.py が作る media/island/momoshima.json（メートル、x=東、z=南）。
 import * as THREE from "./vendor/three/three.module.js";
 
@@ -978,6 +979,113 @@ function init(data) {
   });
   window.addEventListener("blur", function () { for (const k in keys) keys[k] = false; });
 
+  // ---------- コントローラー（十字キーで歩く。A はジャンプ、B はあいさつ） ----------
+  const pad = heroEl.querySelector(".island-pad"), stick = { x: 0, y: 0 };
+  let hop = 0, hopV = 0; // hop = 地面からの高さ
+  function jump() { if (hop <= 0) { hopV = 9; hop = 0.001; kick(); } }
+  if (pad) {
+    const plate = pad.querySelector(".pad-stick"), cross = plate.querySelector("b");
+    const releases = [];
+    // el を押した指（1本ずつ）を追いかける。A・B と十字キーは同時に押せる
+    const hold = function (el, move, end) {
+      let id = null;
+      const up = function () { id = null; end(); };
+      el.addEventListener("pointerdown", function (e) {
+        if (id !== null || e.button) return;
+        e.preventDefault(); id = e.pointerId; el.setPointerCapture(id); move(e, true);
+      });
+      el.addEventListener("pointermove", function (e) { if (e.pointerId === id) move(e, false); });
+      ["pointerup", "pointercancel", "lostpointercapture"].forEach(function (t) { el.addEventListener(t, function (e) { if (e.pointerId === id) up(); }); });
+      releases.push(up);
+    };
+    hold(plate, function (e) {
+      const r = plate.getBoundingClientRect();
+      const x = e.clientX - (r.left + r.width / 2), y = e.clientY - (r.top + r.height / 2), len = Math.hypot(x, y);
+      const on = len > r.width * 0.09; // 真ん中の近くは遊び
+      stick.x = on ? x / len : 0; stick.y = on ? -y / len : 0;
+      cross.style.transform = on ? "rotateX(" + (stick.y * 16).toFixed(1) + "deg) rotateY(" + (stick.x * 16).toFixed(1) + "deg)" : "";
+      if (on) target = null;
+      kick();
+    }, function () { stick.x = stick.y = 0; cross.style.transform = ""; });
+    pad.querySelectorAll(".pad-btn").forEach(function (b) {
+      const isA = b.dataset.btn === "a";
+      hold(b, function (e, first) {
+        if (!first) return;
+        b.classList.add("is-on");
+        if (isA) jump(); else greet();
+      }, function () { b.classList.remove("is-on"); });
+    });
+    const letGo = function () { releases.forEach(function (f) { f(); }); };
+    pad.addEventListener("contextmenu", function (e) { e.preventDefault(); }); // 長押しのメニューを出さない
+    window.addEventListener("blur", letGo);
+    document.addEventListener("journey", function (e) { if (!e.detail.island) letGo(); });
+  }
+
+  // ---------- あいさつ（B）：近くの人が吹き出しで返す。近くにだれもいなければ、自分が声をかける ----------
+  // reach は話しかけられる距離（画面の単位）。海の上の人には、浜の水ぎわから届く
+  const folks = [
+    { p: relax, reach: 7.5, wave: 0.2, lines: ["こんにちは！", "サウナのあとの海風、最高です", "ととのいました〜"] },
+    { p: dip, reach: 10, lines: ["こんにちは！", "海が水風呂なんです！", "つめたくて気持ちいい！"] },
+    { p: crew[1], reach: 19, wave: 0.25, lines: ["こんにちは〜！", "風で進むんですよ！", "いい風です！"] },
+    { p: stand, reach: 17, lines: ["こんにちは！", "SUP、楽しいですよ！", "海の上は気持ちいい！"] },
+    { p: kid, reach: 17, lines: ["こんにちはー！", "わーい！", "おさかな、いるかな？"] }
+  ];
+  const mine = ["こんにちは！", "いい天気ですね！", "だれかいませんか〜？"];
+  const say = document.createElement("div");
+  say.className = "island-say"; say.setAttribute("aria-hidden", "true");
+  heroEl.insertBefore(say, card0());
+  function card0() { const k = heroEl.querySelector(".island-card"); return k && k.parentNode === heroEl ? k : null; }
+  let talk = null, talkT = 0, mineN = 0;
+  const TALK = 2.6, at = new THREE.Vector3();
+  // 届く距離にいて画面に見えている人のうち、話した回数が少ない人（同じなら近い人）。押すたびに順番に返事をする
+  function closest() {
+    let best = null, bd = 1;
+    folks.forEach(function (f) {
+      f.p.g.getWorldPosition(at);
+      const d = Math.hypot(at.x - walker.position.x, at.z - walker.position.z) / f.reach;
+      if (d >= 1) return;
+      at.project(camera);
+      if (Math.abs(at.x) > 0.97 || Math.abs(at.y) > 0.97) return;
+      const score = d + (f.n || 0) * 10;
+      if (!best || score < bd) { bd = score; best = f; }
+    });
+    return best;
+  }
+  function greet() {
+    const f = closest();
+    if (talk && talk.wave !== undefined) talk.p.aR.rotation.z = talk.wave;
+    if (f) {
+      f.n = f.n || 0; say.textContent = f.lines[f.n % f.lines.length]; f.n++;
+      f.p.g.getWorldPosition(at); target = null;
+      yaw = Math.atan2(at.x - walker.position.x, at.z - walker.position.z); walker.rotation.y = yaw; // 相手のほうを向く
+    } else { say.textContent = mine[mineN % mine.length]; mineN++; }
+    talk = f || { p: me }; talkT = TALK; say.classList.add("is-in"); heroEl.classList.add("is-talking"); kick();
+  }
+  // 吹き出しを頭の上に合わせ、手を振る。続いている間は true
+  function talking(dt) {
+    if (pad) pad.classList.toggle("is-near", !!closest());
+    if (!talk) return false;
+    talkT -= dt;
+    const w = Math.sin((TALK - talkT) * 11) * 0.35;
+    if (talkT <= 0) {
+      if (talk.wave !== undefined) talk.p.aR.rotation.z = talk.wave;
+      talk = null; say.classList.remove("is-in"); heroEl.classList.remove("is-talking"); return true;
+    }
+    me.aR.rotation.z = Math.max(me.aR.rotation.z, 2.45 + w);
+    if (talk.wave !== undefined) talk.p.aR.rotation.z = 2.45 - w;
+    return true;
+  }
+  function placeSay() {
+    if (!talk) return;
+    const W = stage.clientWidth, Hh = stage.clientHeight, hw = say.offsetWidth / 2;
+    talk.p.g.updateWorldMatrix(true, false);
+    talk.p.g.localToWorld(at.set(0, 3.2, 0)).project(camera);
+    const x = (at.x + 1) / 2 * W, y = (1 - at.y) / 2 * Hh;
+    const cx = Math.max(hw + 8, Math.min(W - hw - 8, x)), tail = Math.max(-hw + 18, Math.min(hw - 18, x - cx)); // 画面の端では内へ寄せ、しっぽだけ人を指す
+    say.style.setProperty("--tail", tail.toFixed(1) + "px");
+    say.style.transform = "translate(" + (cx - hw).toFixed(1) + "px," + Math.max(8, y - say.offsetHeight - 10).toFixed(1) + "px)";
+  }
+
   // ---------- 説明のカード ----------
   const card = heroEl.querySelector(".island-card");
   let current = null;
@@ -1015,7 +1123,7 @@ function init(data) {
   }
   if (reduced) zoom(0);
   // 確認用（URL に islanddebug があるときだけ）：カメラを近づけて細部を見る
-  if (location.search.indexOf("islanddebug") >= 0) window.__island = { camOff: camOff, lookShift: lookShift, walker: function () { return walker; }, CIELA: CIELA, VIENA: VIENA, pois: pois, sea: { trimaran: trimaran, sup1: sup1, sup2: sup2, dip: dip.g }, SD: SD, play: playground, walkTo: function (x, z) { target = new THREE.Vector3(x, 0, z); }, renderer: renderer, kick: function () { needsRender = true; } };
+  if (location.search.indexOf("islanddebug") >= 0) window.__island = { camOff: camOff, lookShift: lookShift, walker: function () { return walker; }, CIELA: CIELA, VIENA: VIENA, pois: pois, sea: { trimaran: trimaran, sup1: sup1, sup2: sup2, dip: dip.g }, SD: SD, play: playground, folks: folks, walkTo: function (x, z) { target = new THREE.Vector3(x, 0, z); }, renderer: renderer, kick: function () { needsRender = true; } };
   const look = new THREE.Vector3().copy(walker.position).add(lookShift);
   camera.position.copy(look).add(reduced ? camOff : new THREE.Vector3(-60, 120, 130));
   camera.lookAt(look);
@@ -1030,7 +1138,7 @@ function init(data) {
   }
 
   function update(dt) {
-    const kx = (keys.r ? 1 : 0) - (keys.l ? 1 : 0), kz = (keys.u ? 1 : 0) - (keys.d ? 1 : 0);
+    const kx = (keys.r ? 1 : 0) - (keys.l ? 1 : 0) + stick.x, kz = (keys.u ? 1 : 0) - (keys.d ? 1 : 0) + stick.y;
     dir.set(0, 0, 0);
     if (kx || kz) { dir.addScaledVector(right, kx).addScaledVector(fwd, kz).normalize(); }
     else if (target) {
@@ -1058,12 +1166,16 @@ function init(data) {
       }
     }
     const ground = H(walker.position.x, walker.position.z);
-    walker.position.y = ground + (moving ? Math.abs(Math.sin(phase)) * 0.14 : 0);
+    if (hop > 0) { hop += hopV * dt; hopV -= 26 * dt; if (hop <= 0) { hop = 0; hopV = 0; } }
+    walker.position.y = ground + (hop > 0 ? hop : moving ? Math.abs(Math.sin(phase)) * 0.14 : 0);
     // 歩くと手足を交互に振る。止まったら、なめらかに下ろす
     swing += ((moving ? 1 : 0) - swing) * Math.min(1, dt * 12);
     if (swing < 0.01) swing = 0;
     const sw = Math.sin(phase) * 0.8 * swing;
     me.lL.rotation.x = sw; me.lR.rotation.x = -sw; me.aL.rotation.x = -sw; me.aR.rotation.x = sw;
+    const cheer = Math.min(1, hop * 1.4) * 2.3; // ジャンプの間は両手を上げる
+    me.aL.rotation.z = -cheer; me.aR.rotation.z = cheer;
+    const chatting = talking(dt);
 
     let near = null;
     for (let i = 0; i < pois.length; i++) {
@@ -1078,7 +1190,7 @@ function init(data) {
     look.lerp(lookGoal, k);
     camera.position.lerp(camGoal, k);
     camera.lookAt(look);
-    return moving || zooming || swing > 0 || camera.position.distanceToSquared(camGoal) > 0.0004;
+    return moving || zooming || swing > 0 || hop > 0 || chatting || camera.position.distanceToSquared(camGoal) > 0.0004;
   }
 
   // ---------- 動き続けるもの（波・目印・人と船） ----------
@@ -1095,6 +1207,7 @@ function init(data) {
   ambient(0);
 
   // ---------- 大きさ・表示中かどうか ----------
+  let drawnOnce = false;
   function resize() {
     const w = stage.clientWidth, h = stage.clientHeight;
     if (!w || !h) return;
@@ -1102,6 +1215,8 @@ function init(data) {
     camera.aspect = w / h;
     camera.fov = w / h < 0.8 ? 46 : 34;
     camera.updateProjectionMatrix();
+    // 大きさを変えると絵が消えるので、次のコマを待たずにその場で描き直す（待つと1コマ黒くなる・2026-12-28）
+    if (drawnOnce) renderer.render(scene, camera);
     needsRender = true;
   }
   new ResizeObserver(resize).observe(stage);
@@ -1113,7 +1228,15 @@ function init(data) {
   // 最初の画面の「道のり」の映像（journey.js）が島を覆っている間は描かない。
   // 覆いが外れたときに、上空から降りてくる登場が始まる
   let held = heroEl.classList.contains("is-journey");
-  document.addEventListener("journey", function (e) { held = !e.detail.island; last = performance.now(); kick(); });
+  document.addEventListener("journey", function (e) {
+    held = !e.detail.island; last = performance.now(); kick();
+    if (!held) { renderer.render(scene, camera); drawnOnce = true; } // 見え始めの1コマ目から絵がある状態にする
+  });
+  // 地図の間に、見えない所で1回描いておく。強くフリックして一気に島へ来ても、描く準備の待ちで空の画面を見せない
+  if (held) setTimeout(function () {
+    const warm = function () { if (!drawnOnce) { renderer.render(scene, camera); drawnOnce = true; } };
+    if (renderer.compileAsync) renderer.compileAsync(scene, camera).then(warm, warm); else warm();
+  }, 700);
   function kick() { needsRender = true; }
 
   let last = performance.now();
@@ -1131,6 +1254,8 @@ function init(data) {
     if (!stopped) ambient(dt);
     if (stopped && !active && !needsRender && rippleT >= 1) return;
     renderer.render(scene, camera);
+    placeSay();
+    drawnOnce = true;
     needsRender = false;
   }
   requestAnimationFrame(loop);
