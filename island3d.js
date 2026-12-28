@@ -14,6 +14,8 @@ const heroEl = document.querySelector(".hero--island");
 // 宿の公式ページ（運営者の宿の事業。新事業とは別のサイト）
 const CIELA_URL = "https://setouchikakuregaresorts.jp/ciela/";
 const VIENA_URL = "https://setouchikakuregaresorts.jp/viena/";
+const ACT_URL = "https://setouchikakuregaresorts.jp/activity/";
+const SAUNA_URL = "https://setouchikakuregaresorts.jp/activity/sauna/";
 const DATA_URL = "media/island/momoshima.json";
 
 function webglOK() {
@@ -207,7 +209,7 @@ function init(data) {
   canvas.className = "island-canvas";
   canvas.tabIndex = 0;
   canvas.setAttribute("role", "img");
-  canvas.setAttribute("aria-label", "百島の福田の岬のあたりを、国土地理院の標高と建物の位置のデータから作った3D。クリックした場所へ人物が歩き、光る目印に近づくと説明が出ます。CIELA と VIENA の建物をクリックすると、宿のページが新しいタブで開きます");
+  canvas.setAttribute("aria-label", "百島の福田の岬のあたりを、国土地理院の標高と建物の位置のデータから作った3D。クリックした場所へ人物が歩き、光る目印に近づくと説明が出ます。海ではトリマランカヤックと SUP、浜ではビーチサウナを楽しむ人が動いています。CIELA と VIENA の建物をクリックすると、宿のページが新しいタブで開きます");
   stage.appendChild(canvas);
 
   const scene = new THREE.Scene();
@@ -661,15 +663,203 @@ function init(data) {
   const deckS = box(40, 1, 6, "#3f4448"); deckS.position.set(4, 4, 13); yard.add(deckS);
   yard.position.set(-240, 0, -225); yard.rotation.y = 0.25;
   scene.add(yard);
-  // カヤック（岬の西の海）
-  let kc = { x: L.tip.x + 8, z: L.tip.z + 6 };
-  for (let k = 0; k < 60 && H(kc.x, kc.z) > -1.2; k++) kc.z += 1.5;
-  kc.z += 6;
-  const kayak = new THREE.Group();
-  const kh = shade(new THREE.Mesh(new THREE.CapsuleGeometry(0.28, 2, 3, 8), mat("#e85a9a")));
-  kh.rotation.x = Math.PI / 2; kayak.add(kh);
-  const kp = shade(new THREE.Mesh(new THREE.SphereGeometry(0.28, 8, 6), mat("#f6d7b8"))); kp.position.y = 0.45; kayak.add(kp);
-  scene.add(kayak);
+  // ---------- 人と海の遊び（2026-12-28 追加。3頭身の人・トリマランカヤック・SUP・ビーチサウナ） ----------
+  // 形と色は写真と公式ページの説明に合わせた（トリマランはパドルではなくペダルとレバーで進み、帆を張れる。ネットに寝そべれる）。
+  // 位置は浜の並びの中の大まかなもの。人・船は見やすいよう、家より大きめの縮尺にしている。
+  // 動かない部品は色ごと1つの形にまとめ、描く回数を減らす（人1人＝体と手足の5回）
+  const toyMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0 });
+  const toySail = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }); // 帆は日が透けて見えるよう、影で暗くしない
+  function fuse(parts, material) {
+    let n = 0;
+    const list = parts.map(function (p) {
+      const geo = p.g.index ? p.g.toNonIndexed() : p.g;
+      const o = new THREE.Object3D();
+      if (p.p) o.position.set(p.p[0], p.p[1], p.p[2]);
+      if (p.r) o.rotation.set(p.r[0], p.r[1], p.r[2]);
+      if (p.s) o.scale.set(p.s[0], p.s[1], p.s[2]);
+      o.updateMatrix(); geo.applyMatrix4(o.matrix);
+      n += geo.attributes.position.count;
+      return { geo: geo, col: new THREE.Color(p.c) };
+    });
+    const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), col = new Float32Array(n * 3);
+    let i = 0;
+    list.forEach(function (q) {
+      const cnt = q.geo.attributes.position.count;
+      pos.set(q.geo.attributes.position.array, i * 3); nor.set(q.geo.attributes.normal.array, i * 3);
+      for (let k = 0; k < cnt; k++) { col[(i + k) * 3] = q.col.r; col[(i + k) * 3 + 1] = q.col.g; col[(i + k) * 3 + 2] = q.col.b; }
+      i += cnt; q.geo.dispose();
+    });
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    g.setAttribute("normal", new THREE.BufferAttribute(nor, 3));
+    g.setAttribute("color", new THREE.BufferAttribute(col, 3));
+    return shade(new THREE.Mesh(g, material || toyMat));
+  }
+  const gBox = function (w, h, d) { return new THREE.BoxGeometry(w, h, d); };
+  const gBall = function (r) { return new THREE.SphereGeometry(r, 14, 10); };
+  const gTube = function (a, b, h, n) { return new THREE.CylinderGeometry(a, b, h, n || 10); };
+  const SKIN = "#f3cfae";
+  // 3頭身の人：頭1・胴1・脚1。正面は +Z。o = 服の色など、size = 全体の倍率
+  function person(o, size) {
+    const g = new THREE.Group(), shirt = o.shirt || SKIN;
+    const parts = [
+      { g: gBall(0.5), c: SKIN, p: [0, 2.45, 0] },
+      { g: new THREE.SphereGeometry(0.55, 14, 8, 0, Math.PI * 2, 0, 1.5), c: o.hair || "#2f241d", p: [0, 2.47, -0.05], r: [-0.42, 0, 0] },
+      { g: gBall(0.06), c: "#1d2427", p: [-0.17, 2.42, 0.47] }, { g: gBall(0.06), c: "#1d2427", p: [0.17, 2.42, 0.47] },
+      { g: new THREE.TorusGeometry(0.11, 0.025, 5, 10, Math.PI), c: "#a4513f", p: [0, 2.29, 0.455], r: [0.3, 0, Math.PI] },
+      { g: gTube(0.27, 0.36, 0.95), c: shirt, p: [0, 1.5, 0] },
+      { g: gTube(0.37, 0.35, 0.3), c: o.pants, p: [0, 1.06, 0] }
+    ];
+    if (o.long) parts.push({ g: gBall(0.36), c: o.hair || "#2f241d", p: [0, 2.12, -0.3], s: [1, 1.3, 0.6] });
+    if (o.vest) parts.push({ g: gTube(0.35, 0.42, 0.66), c: o.vest, p: [0, 1.56, 0] }, { g: gBox(0.07, 0.6, 0.05), c: "#3a332a", p: [0, 1.55, 0.39] });
+    if (o.cap) parts.push({ g: new THREE.SphereGeometry(0.58, 14, 6, 0, Math.PI * 2, 0, 1.35), c: o.cap, p: [0, 2.5, -0.02] }, { g: gTube(0.42, 0.42, 0.05, 14), c: o.cap, p: [0, 2.64, 0.38] });
+    if (o.saunaHat) parts.push({ g: new THREE.ConeGeometry(0.56, 0.75, 12), c: o.saunaHat, p: [0, 2.98, -0.03] }, { g: gTube(0.64, 0.66, 0.1, 14), c: o.saunaHat, p: [0, 2.64, -0.02] });
+    if (o.scarf) parts.push({ g: new THREE.TorusGeometry(0.29, 0.09, 6, 14), c: o.scarf, p: [0, 1.98, 0], r: [Math.PI / 2, 0, 0] });
+    g.add(fuse(parts));
+    function limb(x, y, r, len, sleeve, end) {
+      const m = fuse([
+        { g: new THREE.CapsuleGeometry(r, len, 3, 8), c: SKIN, p: [0, -len / 2, 0] },
+        { g: gTube(r * 1.12, r * 1.16, len * sleeve[1], 8), c: sleeve[0], p: [0, -len * sleeve[1] / 2 + 0.05, 0] },
+        { g: gBall(r * 1.2), c: end || SKIN, p: [0, -len - r * 0.5, end ? 0.07 : 0], s: end ? [1, 0.8, 1.5] : [1, 1, 1] }
+      ]);
+      m.position.set(x, y, 0); g.add(m); return m;
+    }
+    const P = { g: g };
+    P.aL = limb(-0.4, 1.84, 0.12, 0.7, [shirt, o.arm || 0.45]); P.aR = limb(0.4, 1.84, 0.12, 0.7, [shirt, o.arm || 0.45]);
+    P.lL = limb(-0.19, 1.02, 0.16, 0.78, [o.pants, o.leg || 0.5], o.shoes); P.lR = limb(0.19, 1.02, 0.16, 0.78, [o.pants, o.leg || 0.5], o.shoes);
+    g.scale.setScalar(0.85 * (size || 1));
+    return P;
+  }
+  // 腕を、体から見た点 to のほうへ伸ばす
+  const DOWN = new THREE.Vector3(0, -1, 0), tmpV = new THREE.Vector3();
+  function reach(arm, to) { arm.quaternion.setFromUnitVectors(DOWN, tmpV.copy(to).sub(arm.position).normalize()); }
+  function sit(p) { p.lL.rotation.x = p.lR.rotation.x = -1.4; }
+  // x の位置で、岸から sd メートル（マイナスは海の中）になる z。海の側から探す
+  function shoreZ(x, sd) { let z = 70; while (z > -20 && SD(x, z) < sd) z -= 0.2; return z; }
+
+  // トリマランカヤック：中央の船体、左右の浮き、黒いネット、赤・橙・黄の帆。前の人がペダルを踏み、1人はネットに寝そべる
+  const trimaran = new THREE.Group();
+  const RED = "#db2a2f", DARK = "#2b2f33";
+  const hullPart = function (x, r, len, y) { return { g: new THREE.CapsuleGeometry(r, len, 4, 12), c: RED, p: [x, y, 0], r: [Math.PI / 2, 0, 0] }; };
+  trimaran.add(fuse([
+    hullPart(0, 0.55, 6.4, 0.1), hullPart(-2.5, 0.26, 5, 0.15), hullPart(2.5, 0.26, 5, 0.15),
+    { g: gBox(5, 0.13, 0.15), c: DARK, p: [0, 0.6, 1.5] }, { g: gBox(5, 0.13, 0.15), c: DARK, p: [0, 0.6, -1.7] },
+    { g: gBox(1.75, 0.05, 3.2), c: "#3b4146", p: [-1.45, 0.58, -0.1] }, { g: gBox(1.75, 0.05, 3.2), c: "#3b4146", p: [1.45, 0.58, -0.1] },
+    { g: gBox(0.7, 0.85, 0.12), c: DARK, p: [0, 1.05, -0.55], r: [-0.2, 0, 0] }, { g: gBox(0.7, 0.85, 0.12), c: DARK, p: [0, 1.05, -2.35], r: [-0.2, 0, 0] },
+    { g: gTube(0.08, 0.1, 7.2, 8), c: RED, p: [0, 3.9, 2.3] }
+  ]));
+  function sailPart(y0, y1, a, b, c2) { // マストの高さ y0〜y1、後ろの縁 a〜b（[y, z]）の四角
+    const v = [0, y0, 0, 0, a[0], a[1], 0, b[0], b[1], 0, y0, 0, 0, b[0], b[1], 0, y1, 0];
+    const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(v, 3)); geo.computeVertexNormals();
+    return { g: geo, c: c2 };
+  }
+  const edge = function (k) { return [7.4 + (3.2 - 7.4) * k, -0.25 - 3.1 * k]; }, mastY = function (k) { return 7.4 + (3.9 - 7.4) * k; };
+  const sail = fuse([[0, 0.42, "#db2a2f"], [0.42, 0.62, "#f07f22"], [0.62, 0.95, "#f7c81e"], [0.95, 1, "#db2a2f"]].map(function (s) {
+    return sailPart(mastY(s[0]), mastY(s[1]), edge(s[0]), edge(s[1]), s[2]);
+  }), toySail);
+  sail.position.set(0, 0, 2.3); trimaran.add(sail);
+  const BEIGE = "#c9a35c";
+  const crew = [
+    person({ shirt: "#23282d", vest: BEIGE, pants: "#23282d", cap: "#f4f2ea", arm: 0.8, leg: 0.8 }),
+    person({ shirt: "#f4f4ef", vest: BEIGE, pants: "#2a8f96", hair: "#5b3a26", long: true })
+  ];
+  crew[0].g.position.set(0, -0.2, -0.05); crew[1].g.position.set(0, -0.2, -1.85);
+  crew.forEach(function (p) { sit(p); p.aL.rotation.set(-0.7, 0, -0.25); p.aR.rotation.set(-0.7, 0, 0.25); trimaran.add(p.g); });
+  const lazy = person({ shirt: "#2f62b5", vest: BEIGE, pants: "#e06a8c", cap: "#2f62b5" }); // ネットに寝そべる
+  lazy.g.rotation.x = -1.42; lazy.g.position.set(1.45, 0.95, 1.3); lazy.aL.rotation.z = -2.6; lazy.aR.rotation.z = 2.6; lazy.lR.rotation.x = -0.25;
+  trimaran.add(lazy.g);
+  scene.add(trimaran);
+
+  // SUP：ピンクの板に立ってこぐ人と、青い板に座ってこぐ親子
+  function supBoard(main, pad) {
+    return fuse([{ g: gTube(1, 1, 0.17, 28), c: main, p: [0, 0.14, 0], s: [0.66, 1, 2.7] }, { g: gTube(1, 1, 0.03, 24), c: pad, p: [0, 0.24, -0.2], s: [0.5, 1, 1.9] }]);
+  }
+  function supPaddle(p, top, low) { // 上の手 top と下の手 low を結ぶ線に沿ったパドル。上の手を軸に前後へ振る
+    const pd = new THREE.Group(), dir = low.clone().sub(top).normalize(), len = 2.5;
+    const m = fuse([{ g: gTube(0.04, 0.04, len, 6), c: DARK, p: [0, -len / 2, 0] }, { g: gBox(0.34, 0.6, 0.06), c: "#ef6fae", p: [0, -len - 0.2, 0] }, { g: gBox(0.22, 0.07, 0.07), c: DARK, p: [0, 0, 0] }]);
+    m.quaternion.setFromUnitVectors(DOWN, dir); pd.add(m); pd.position.copy(top); p.g.add(pd);
+    const off = low.clone().sub(top), now = new THREE.Vector3();
+    return function (k) {
+      pd.rotation.x = k; now.copy(off).applyQuaternion(pd.quaternion).add(top);
+      reach(p.aL, top); reach(p.aR, now);
+    };
+  }
+  const sup1 = new THREE.Group(), stand = person({ shirt: "#23282d", vest: BEIGE, pants: "#3a5fa0", cap: "#e2432f", arm: 0.8 });
+  sup1.add(supBoard("#ee7cc4", "#f9d3ea"), stand.g); stand.g.position.y = 0.33; stand.lL.rotation.z = -0.14; stand.lR.rotation.z = 0.14;
+  const row1 = supPaddle(stand, new THREE.Vector3(0.08, 1.98, 0.62), new THREE.Vector3(0.72, 1.2, 0.5));
+  const sup2 = new THREE.Group(), dad = person({ vest: "#23282d", shirt: "#8f9aa3", pants: "#e2506f", cap: "#23282d" }), kid = person({ shirt: "#3a8fd0", vest: "#f2d024", pants: "#23405f" }, 0.66);
+  sup2.add(supBoard("#2458d6", "#9fb9f2"), dad.g, kid.g); sit(dad); sit(kid);
+  dad.g.position.set(0, -0.42, -0.9); kid.g.position.set(0, -0.2, 0.75); kid.aL.rotation.z = -2.5; kid.aR.rotation.z = 2.5;
+  const row2 = supPaddle(dad, new THREE.Vector3(0.08, 1.98, 0.62), new THREE.Vector3(0.78, 1.45, 0.45));
+  scene.add(sup1, sup2);
+
+  // ビーチサウナ：黒いテントと煙突・湯気、チェアで外気浴をする人、海（水風呂）に入る人
+  const SA = { x: 1.2 }; SA.z = shoreZ(SA.x, 11);
+  const sauna = new THREE.Group();
+  const quad = function (a, b, h) { const k = new THREE.CylinderGeometry(a, b, h, 4).toNonIndexed(); k.rotateY(Math.PI / 4); k.computeVertexNormals(); return k; };
+  sauna.add(fuse([
+    { g: quad(1.35, 2.05, 3), c: "#3b3e46", p: [0, 1.4, 0] }, { g: quad(0.5, 1.36, 0.45), c: "#aeb9bd", p: [0, 3.12, 0] },
+    { g: gBox(1.05, 1.95, 0.06), c: "#1f2126", p: [0, 0.95, 1.31], r: [-0.163, 0, 0] }, { g: gBox(0.07, 1.95, 0.08), c: "#e8622f", p: [0.5, 0.95, 1.32], r: [-0.163, 0, 0] },
+    // 四隅の縫い目（形が分かるように明るい灰色）
+    ...[[-1, 1], [1, 1], [-1, -1], [1, -1]].map(function (k) { return { g: gBox(0.1, 3.08, 0.1), c: "#8b9197", p: [k[0] * 1.2, 1.4, k[1] * 1.2], r: [-k[1] * 0.163, 0, k[0] * 0.163] }; }),
+    { g: gBox(0.7, 0.42, 0.06), c: "#dfe8e8", p: [0, 1.45, 1.26], r: [-0.163, 0, 0] },
+    { g: gTube(0.11, 0.11, 2.3, 8), c: "#7f8589", p: [0.75, 3.7, -0.5] }, { g: gTube(0.19, 0.19, 0.14, 8), c: "#5d6266", p: [0.75, 4.88, -0.5] }
+  ]));
+  const puffG = new THREE.IcosahedronGeometry(0.4, 1);
+  const puffs = [0, 1, 2, 3].map(function () {
+    const m = new THREE.Mesh(puffG, new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.6, depthWrite: false }));
+    sauna.add(m); return m;
+  });
+  sauna.position.set(SA.x, H(SA.x, SA.z), SA.z); scene.add(sauna);
+  addCollider(SA.x, SA.z, 0, 1.5, 1.5);
+  const CH = { x: SA.x - 3.1, z: SA.z + 0.2 };
+  const seat = new THREE.Group();
+  seat.add(fuse([
+    { g: gBox(0.95, 0.08, 1.15), c: "#c9a56b", p: [0, 0.62, 0.25] }, { g: gBox(0.95, 1.75, 0.08), c: "#c9a56b", p: [0, 1.28, -0.72], r: [-0.55, 0, 0] },
+    { g: gBox(0.07, 0.65, 0.07), c: DARK, p: [-0.45, 0.3, 0.7] }, { g: gBox(0.07, 0.65, 0.07), c: DARK, p: [0.45, 0.3, 0.7] },
+    { g: gBox(0.07, 0.65, 0.07), c: DARK, p: [-0.45, 0.3, -0.35] }, { g: gBox(0.07, 0.65, 0.07), c: DARK, p: [0.45, 0.3, -0.35] }
+  ]));
+  const relax = person({ shirt: "#f4f4ef", pants: "#2f6fb0", saunaHat: "#d23c34" });
+  relax.g.rotation.x = -0.5; relax.g.position.set(0, 0.02, 0.28); relax.lL.rotation.x = relax.lR.rotation.x = -1.02; relax.aL.rotation.set(-0.35, 0, -0.2); relax.aR.rotation.set(-0.35, 0, 0.2);
+  seat.add(relax.g); seat.position.set(CH.x, H(CH.x, CH.z), CH.z); scene.add(seat);
+  addCollider(CH.x, CH.z, 0, 0.6, 0.9);
+  const dip = person({ pants: "#e2432f", hair: "#5b3a26" });
+  const DP = { x: SA.x - 1.2 }; DP.z = shoreZ(DP.x, -5);
+  dip.g.position.set(DP.x, H(DP.x, DP.z), DP.z); scene.add(dip.g);
+
+  // カヤックと SUP の目印は、人が歩いて行ける砂の上（水ぎわの低い所を避ける）
+  const KP = { x: -9.5, z: shoreZ(-9.5, 4) };
+  while (H(KP.x, KP.z) < 0.45 && KP.z > 0) KP.z -= 0.2;
+  // 船と板の回る道（楕円）。船の長さ half も見込んで、岸に乗り上げない沖に置く。
+  // SUP の2艇は同じ楕円の反対側どうしを回るので、ぶつからない
+  function lap(cx, rx, rz, half, gap) {
+    let z = -Infinity;
+    for (let k = -4; k <= 4; k++) z = Math.max(z, shoreZ(cx + ((rx + half) * k) / 4, 0));
+    return { x: cx, z: z + gap + rz, rx: rx, rz: rz };
+  }
+  const lapT = lap(-7.8, 3.2, 1.6, 4, 4.2), lapS = lap(4.4, 2.4, 2.1, 1.5, 2.6);
+  function sailOn(g, l, a, bob) { // 進む向きへ船首を向ける
+    g.position.set(l.x + Math.cos(a) * l.rx, bob, l.z + Math.sin(a) * l.rz);
+    g.rotation.y = Math.atan2(-Math.sin(a) * l.rx, Math.cos(a) * l.rz);
+  }
+  function playground(t) {
+    sailOn(trimaran, lapT, 0.95 + t * 0.06, 0.1 + Math.sin(t * 1.3) * 0.06);
+    trimaran.rotation.z = Math.sin(t * 1.1) * 0.025; sail.rotation.y = 0.28 + Math.sin(t * 0.7) * 0.05;
+    crew.forEach(function (p, i) { const k = Math.sin(t * 3.2 + i * 1.4) * 0.2; p.lL.rotation.x = -1.4 + k; p.lR.rotation.x = -1.4 - k; });
+    lazy.lL.rotation.x = Math.sin(t * 1.5) * 0.12;
+    const s = 4.3 + t * 0.07;
+    sailOn(sup1, lapS, s, 0.02 + Math.sin(t * 1.5) * 0.05); sup1.rotation.z = Math.sin(t * 1.7) * 0.03;
+    row1(Math.sin(t * 1.9) * 0.42); stand.g.rotation.z = Math.sin(t * 1.9) * 0.03;
+    sailOn(sup2, lapS, s + Math.PI, 0.02 + Math.sin(t * 1.4 + 1) * 0.05); sup2.rotation.z = Math.sin(t * 1.6 + 1) * 0.03;
+    row2(Math.sin(t * 1.7 + 1) * 0.38);
+    kid.aL.rotation.z = -2.5 + Math.sin(t * 3) * 0.25; kid.aR.rotation.z = 2.5 - Math.sin(t * 3) * 0.25;
+    dip.aL.rotation.z = -2.45 + Math.sin(t * 2.4) * 0.3; dip.aR.rotation.z = 2.45 - Math.sin(t * 2.4) * 0.3;
+    relax.lL.rotation.x = -1.02 + Math.sin(t * 1.2) * 0.05;
+    puffs.forEach(function (m, i) {
+      const k = (t * 0.3 + i / 4) % 1;
+      m.position.set(0.75 + k * 0.9, 5.2 + k * 2.8, -0.5); m.scale.setScalar(0.45 + k * 1.5); m.material.opacity = 0.6 * (1 - k);
+    });
+  }
 
   // ---------- 目印 ----------
   const top = L.top, tip = L.tip;
@@ -677,6 +867,9 @@ function init(data) {
     // 宿の紹介は、公式サイトの各宿のページ（2026-12-23 に確認）に書かれている事実だけ。料金は変わるので載せない
     { place: "瀬戸内隠れ家リゾート", title: "CIELA（シエラ）", body: "デッキを降りれば、すぐ目の前が砂浜。1日1組限定の一棟貸しで、8名様まで泊まれます。釣りやBBQ、焚き火を楽しめる、海辺の貸別荘です。", url: CIELA_URL, link: "CIELA のページを見る", x: CIELA.x, z: CIELA.z },
     { place: "瀬戸内隠れ家リゾート", title: "VIENA（ビエナ）", body: "瀬戸内の多島美を、ジャグジーから独り占め。海に面した50㎡のウッドデッキがある一棟貸しで、6名様まで泊まれます。", url: VIENA_URL, link: "VIENA のページを見る", x: VIENA.x, z: VIENA.z },
+    // 体験の紹介も、公式サイトの各ページ（2026-12-28 に確認）に書かれている事実だけ
+    { place: "瀬戸内隠れ家リゾート", title: "トリマランカヤックと SUP", body: "左右に浮きのあるトリマランは、ペダルとレバーで座ったまま進み、風のある日は帆でも走ります。SUP は宿の前の浜から。どちらも受付は4月下旬〜10月下旬です。", url: ACT_URL, link: "体験のページを見る", x: KP.x, z: KP.z },
+    { place: "瀬戸内隠れ家リゾート", title: "ビーチサウナ", body: "海辺に張ったテントサウナを、1組で貸切。温まったら、目の前の海が水風呂です。上がったあとは、海を眺めながら外気浴を。受付は通年です。", url: SAUNA_URL, link: "ビーチサウナのページを見る", x: SA.x + 2.4, z: SA.z + 2.4 },
     { place: "森の上", title: "次は、あなたの仕事の番です", body: "宿で動いている仕組みと同じ考え方で、業務の自動化から集客、ブランドづくり、新しい事業の立ち上げまでお手伝いします。まずは無料相談（30分）でお話を聞かせてください。", x: top.x, z: top.z }
   ];
   const gem = new THREE.OctahedronGeometry(0.5);
@@ -694,19 +887,8 @@ function init(data) {
 
   // ---------- 人物 ----------
   const walker = new THREE.Group();
-  const body = shade(new THREE.Mesh(new THREE.CapsuleGeometry(0.34, 0.55, 4, 10), mat("#f2c230")));
-  body.position.y = 0.62;
-  const head = shade(new THREE.Mesh(new THREE.SphereGeometry(0.3, 16, 12), mat("#ffe7cc", { flatShading: false })));
-  head.position.y = 1.33;
-  const eyeM = mat("#1d2427", { flatShading: false });
-  [-0.11, 0.11].forEach(function (ex) {
-    const e = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 6), eyeM);
-    e.position.set(ex, 1.37, 0.27); walker.add(e);
-  });
-  const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.07, 6, 16), mat("#0e6a73"));
-  scarf.rotation.x = Math.PI / 2; scarf.position.y = 1.07;
-  walker.add(body, head, scarf);
-  walker.scale.setScalar(1.25);
+  const me = person({ shirt: "#f2c230", pants: "#31506b", shoes: "#f7f7f2", scarf: "#0e6a73", arm: 0.8, leg: 0.95 });
+  walker.add(me.g);
   scene.add(walker);
   // 始まりは CIELA と VIENA の間の浜（陸に入るまで岬の中ほどへ寄せる）
   const start = { x: (CIELA.x + VIENA.x) / 2, z: (CIELA.z + VIENA.z) / 2 };
@@ -720,7 +902,7 @@ function init(data) {
 
   // ---------- 操作 ----------
   const keys = {};
-  let target = null, yaw = 0.8, phase = 0, heroVisible = true, firstMove = true;
+  let target = null, yaw = 0.8, phase = 0, swing = 0, heroVisible = true, firstMove = true;
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
   const hint = heroEl.querySelector(".island-hint");
   if (hint) hint.hidden = false;
@@ -817,10 +999,23 @@ function init(data) {
   }
 
   // ---------- カメラ（空撮写真と同じく、西の海の上空から東を見る） ----------
-  const camOff = small ? new THREE.Vector3(-8, 72, 108) : new THREE.Vector3(-8, 38, 92);
-  const lookShift = small ? new THREE.Vector3(2, 0, 22) : new THREE.Vector3(-22, 0, -12);
+  // 最初に島の全体を見せてから、浜の人と船が見える近さまで寄る（2026-12-28）
+  const FAR = small ? [new THREE.Vector3(-8, 72, 108), new THREE.Vector3(2, 0, 22)] : [new THREE.Vector3(-8, 38, 92), new THREE.Vector3(-22, 0, -12)];
+  const NEAR = small ? [new THREE.Vector3(-4, 38, 54), new THREE.Vector3(4, 0, 37)] : [new THREE.Vector3(-4, 25, 49), new THREE.Vector3(-8, 0, 9.5)];
+  const camOff = FAR[0].clone(), lookShift = FAR[1].clone();
+  const ZOOM_WAIT = 1.6, ZOOM_TIME = 3.6; // 全体を見せる秒数と、寄るのにかける秒数
+  let zoomT = 0, zoomed = false;
+  function zoom(dt) {
+    if (zoomed) return false;
+    zoomT = reduced || stopped ? ZOOM_WAIT + ZOOM_TIME : zoomT + Math.max(0, dt);
+    const k = smooth(ZOOM_WAIT, ZOOM_WAIT + ZOOM_TIME, zoomT);
+    camOff.lerpVectors(FAR[0], NEAR[0], k); lookShift.lerpVectors(FAR[1], NEAR[1], k);
+    if (k >= 1) zoomed = true;
+    return true;
+  }
+  if (reduced) zoom(0);
   // 確認用（URL に islanddebug があるときだけ）：カメラを近づけて細部を見る
-  if (location.search.indexOf("islanddebug") >= 0) window.__island = { camOff: camOff, lookShift: lookShift, walker: function () { return walker; }, CIELA: CIELA, VIENA: VIENA, renderer: renderer, kick: function () { needsRender = true; } };
+  if (location.search.indexOf("islanddebug") >= 0) window.__island = { camOff: camOff, lookShift: lookShift, walker: function () { return walker; }, CIELA: CIELA, VIENA: VIENA, pois: pois, sea: { trimaran: trimaran, sup1: sup1, sup2: sup2, dip: dip.g }, SD: SD, play: playground, walkTo: function (x, z) { target = new THREE.Vector3(x, 0, z); }, renderer: renderer, kick: function () { needsRender = true; } };
   const look = new THREE.Vector3().copy(walker.position).add(lookShift);
   camera.position.copy(look).add(reduced ? camOff : new THREE.Vector3(-60, 120, 130));
   camera.lookAt(look);
@@ -864,7 +1059,11 @@ function init(data) {
     }
     const ground = H(walker.position.x, walker.position.z);
     walker.position.y = ground + (moving ? Math.abs(Math.sin(phase)) * 0.14 : 0);
-    body.rotation.z = moving ? Math.sin(phase) * 0.08 : 0;
+    // 歩くと手足を交互に振る。止まったら、なめらかに下ろす
+    swing += ((moving ? 1 : 0) - swing) * Math.min(1, dt * 12);
+    if (swing < 0.01) swing = 0;
+    const sw = Math.sin(phase) * 0.8 * swing;
+    me.lL.rotation.x = sw; me.lR.rotation.x = -sw; me.aL.rotation.x = -sw; me.aR.rotation.x = sw;
 
     let near = null;
     for (let i = 0; i < pois.length; i++) {
@@ -872,16 +1071,17 @@ function init(data) {
     }
     if (near !== current) showCard(near);
 
+    const zooming = zoom(dt);
     lookGoal.copy(walker.position).add(lookShift); lookGoal.y = ground * 0.5;
     camGoal.copy(lookGoal).add(camOff);
     const k = reduced ? 1 : 1 - Math.exp(-dt * 3.2);
     look.lerp(lookGoal, k);
     camera.position.lerp(camGoal, k);
     camera.lookAt(look);
-    return moving || camera.position.distanceToSquared(camGoal) > 0.0004;
+    return moving || zooming || swing > 0 || camera.position.distanceToSquared(camGoal) > 0.0004;
   }
 
-  // ---------- 動き続けるもの（波・目印・カヤック） ----------
+  // ---------- 動き続けるもの（波・目印・人と船） ----------
   let t = 0;
   function ambient(dt) {
     t += dt;
@@ -890,9 +1090,7 @@ function init(data) {
       p.gem.rotation.y += dt * 1.4;
       p.gem.position.y = p.y + 2.4 + Math.sin(t * 2 + i) * 0.2;
     });
-    const a = t * 0.05;
-    kayak.position.set(kc.x + Math.cos(a) * 9, 0.25 + Math.sin(t * 1.6) * 0.05, kc.z + Math.sin(a) * 4);
-    kayak.rotation.y = -a;
+    playground(t);
   }
   ambient(0);
 
