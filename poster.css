@@ -477,7 +477,7 @@ h1.stream, .stream, .intro-head, .case-lead-head, .sk-head, .sk-h2 span, .sk-cor
 /* 事例の一覧の説明：スマホで2行になるときは、文の切れ目で折る（2026-12-25） */
 .cl-res .nb { display: inline-block; }
 
-/* FDE の時間の内訳（2026-12-26） */
+/* AI 導入支援の時間の内訳（2026-12-26） */
 .hours-title { margin: 0.5rem 0 1rem; font-family: var(--head); font-size: 1.05rem; letter-spacing: 0.06em; }
 .hours-grid { display: grid; gap: 1.6rem; }
 @media (min-width: 48rem) { .hours-grid { grid-template-columns: repeat(3, 1fr); gap: 2rem; } }
@@ -488,7 +488,16 @@ h1.stream, .stream, .intro-head, .case-lead-head, .sk-head, .sk-h2 span, .sk-cor
 .hours li { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 0.45rem 0; border-bottom: 1px solid rgba(16, 36, 58, 0.14); font-size: 0.88rem; line-height: 1.6; }
 .hours li .num { flex: none; font-variant-numeric: tabular-nums; }
 .hours-note { margin: 0.9rem 0 0; font-size: 0.8rem; color: var(--ink-soft); }
-/* FDE の料金表：中身の列が長くなったので、プラン名・月額・稼働時間は折らない */
+/* AI 導入支援の料金表：中身の列が長くなったので、プラン名・月額・稼働時間は折らない */
 .price-block .table-stack thead th, .price-block .table-stack tbody th, .price-block .table-stack td.num, .price-block .table-stack td[data-label="稼働時間"] { white-space: nowrap; }
 /* 表の中の .num は表のセルに戻す（上の .num の display:block で、料金の列だけ罫線がずれていた）。スマホ幅の縦並びは style.css のまま */
 @media (min-width: 48rem) { table td.num { display: table-cell; } }
+
+/* サービスのページ：文だけの一覧・サービス名・補足（2026-12-29） */
+.sk-menu--text li { font-size: 0.95rem; color: var(--ink); }
+.svc-list { list-style: none; margin: 1.2rem 0 0; padding: 0; max-width: var(--measure); }
+.svc-list li { position: relative; padding: 0.35rem 0 0.35rem 1.1rem; line-height: 1.8; }
+.svc-list li::before { content: ""; position: absolute; left: 0; top: 1rem; width: 0.4rem; height: 0.4rem; border-radius: 50%; background: var(--citrus); }
+.svc-note { max-width: var(--measure); margin: 1.2rem 0 0; }
+.svc-name { font-size: 1rem; letter-spacing: 0.14em; margin: 0 0 1rem; }
+#komon .price { margin-bottom: 1rem; }
