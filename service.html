@@ -47,7 +47,7 @@
    "@id": "https://takagake.github.io/tomowo/service.html#fde",
    "name": "FDE（AI の導入と実装の伴走）",
    "serviceType": "AI 導入支援",
-   "description": "御社の PC とアカウントに AI を導入し、業務に組み込み、社内で回せる形にして渡す月額のサービス。パーソナルとチームはオンライン、オンサイトは会社を訪問。契約は1か月ごと。契約したあとは、保守（月3万円）や、時間単位の追加の支援を頼める。",
+   "description": "御社の PC とアカウントの中に AI の仕組みをつくり、画面共有で手順を伝えながら御社の方に操作してもらい、社内で回せる形にする月額のサービス。パーソナルとチームはオンライン、オンサイトは会社を訪問。契約は1か月ごと。契約したあとは、保守（月3万円）や、時間単位の追加の支援を頼める。",
    "provider": {
     "@id": "https://takagake.github.io/tomowo/#business"
    },
@@ -222,13 +222,13 @@
   <section class="section" id="ai" style="padding-top:1rem">
     <div class="wrap">
       <h2 data-en="FDE" class="sk-h2"><span>御社の PC に AI を入れて、</span><span>自社で回せるまで実装する。</span></h2>
-      <p class="sk-lead">FDE（Forward Deployed Engineer）は、御社の業務の中に入って AI を実装する月額のサービスです。オンラインでつながり、御社のパソコンとアカウントの中に AI を導入して、決まった業務に組み込みます。最後は、社内の方が自分たちで動かし、直せる形にしてお渡しします。</p>
+      <p class="sk-lead">FDE（Forward Deployed Engineer）は、御社の業務の中に入って AI を実装する月額のサービスです。仕組みは、すべて御社のパソコンとアカウントの中につくります。オンラインで画面を共有し、こちらが手順をお伝えしながら、御社の方に操作していただく形で進めます。最後は、社内の方が自分たちで動かし、直せる形にして終えます。</p>
 
       <ol class="sk-steps">
         <li><strong>無料相談</strong>オンラインで30分。お困りごとと、AI に任せたい業務を伺います。</li>
-        <li><strong>業務の洗い出し</strong>最初の週に、業務と作業時間を一覧にし、AI に任せる業務を1〜2つに絞ります。</li>
-        <li><strong>導入と実装</strong>御社の PC に AI を入れ、台帳への記入や返信の下書きなどを、毎日回る仕組みにします。</li>
-        <li><strong>引き継ぎ</strong>月の終わりに、使い方の説明と手順書をお渡しし、社内で回せる形にして終えます。続けるか、保守や追加の支援を頼むかは、そこで決めていただけます。</li>
+        <li><strong>準備と洗い出し</strong>最初の週に、AI のアカウントと PC の準備を一緒に整え、業務と作業時間を一覧にして、AI に任せる業務を1〜2つに絞ります。</li>
+        <li><strong>導入と実装</strong>画面を共有し、手順をお伝えしながら御社の方に操作していただき、台帳への記入や返信の下書きなどを、御社の PC の AI で毎日回る仕組みにします。</li>
+        <li><strong>引き継ぎ</strong>月の終わりに、御社の PC の AI に仕組みを読ませて手順書を書き、一緒に確かめて仕上げます。担当の方が手順書だけで動かせることを確かめて終えます。続けるか、保守や追加の支援を頼むかは、そこで決めていただけます。</li>
       </ol>
     </div>
   </section>
@@ -243,7 +243,7 @@
             <tbody>
               <tr><th scope="row">パーソナル</th><td class="num" data-label="月額">15万円</td><td data-label="稼働時間">月15時間</td><td data-label="支援の内容">1人の方に、1対1で AI の導入を支援する（オンライン）</td></tr>
               <tr><th scope="row">チーム</th><td class="num" data-label="月額">15万円<br>＋1人4万円</td><td data-label="稼働時間">月15時間<br>＋1人4時間</td><td data-label="支援の内容">2〜10人。導入セミナーで全員の初期設定をそろえ、そのあと1人ずつの進み具合に合わせて支援する（オンライン）</td></tr>
-              <tr><th scope="row">オンサイト</th><td class="num" data-label="月額">50万円</td><td data-label="稼働時間">月60時間</td><td data-label="支援の内容">会社を訪ね、部署で使っているツールの画面を一緒に見ながら導入する。会社独自のシステムも、AI とつなげられるものはつなぎ、いますぐつなげないものは開発の流れをお伝えする（訪問とオンライン）</td></tr>
+              <tr><th scope="row">オンサイト</th><td class="num" data-label="月額">50万円</td><td data-label="稼働時間">月60時間</td><td data-label="支援の内容">訪問し、部署で使っているツールの画面を一緒に見ながら導入する。会社独自のシステムも、AI とつなげられるものはつなぐ。いますぐつなげないものは、開発・ツールの入れ替え・手作業を残すなど、解決の方法を一緒に検討して決める（訪問とオンライン）</td></tr>
             </tbody>
           </table>
         </div>
@@ -252,54 +252,58 @@
           <div class="hours">
             <p class="hours-name">パーソナル<span>月15時間</span></p>
             <ul>
-              <li><span>1対1の打ち合わせ（60分×月4回）</span><span class="num">4時間</span></li>
-              <li><span>設定・仕組みをつくる作業</span><span class="num">8時間</span></li>
-              <li><span>調査・使い方の資料づくり</span><span class="num">2時間</span></li>
+              <li><span>画面共有での導入と仕組みづくり<span style="display:inline-block">（90分×月4回・ご同席）</span></span><span class="num">6時間</span></li>
+              <li><span>手元での準備<span style="display:inline-block">（手順・指示文の型・調べもの）</span></span><span class="num">6時間</span></li>
+              <li><span>手順書の仕上げと確認</span><span class="num">2時間</span></li>
               <li><span>チャットでの質問への回答</span><span class="num">1時間</span></li>
             </ul>
           </div>
           <div class="hours">
             <p class="hours-name">チーム<span>5人のとき 月35時間</span></p>
             <ul>
-              <li><span>導入セミナーと準備（翌月も続けるときは、個別の支援に回します）</span><span class="num">5時間</span></li>
-              <li><span>チーム共通の仕組みをつくる作業</span><span class="num">8時間</span></li>
+              <li><span>導入セミナー<span style="display:inline-block">（ご同席）</span></span><span class="num">3時間</span></li>
+              <li><span>セミナーと共通の仕組みの準備<span style="display:inline-block">（手元で）</span></span><span class="num">5時間</span></li>
+              <li><span>共通の仕組みづくり<span style="display:inline-block">（代表の方の画面で・ご同席）</span></span><span class="num">5時間</span></li>
               <li><span>質問への回答・振り返り</span><span class="num">2時間</span></li>
-              <li><span>1人ずつの支援（1人あたり月4時間×5人）</span><span class="num">20時間</span></li>
+              <li><span>1人ずつの支援<span style="display:inline-block">（画面共有）</span> <span style="display:inline-block">1人あたり月4時間×5人</span></span><span class="num">20時間</span></li>
             </ul>
           </div>
           <div class="hours">
             <p class="hours-name">オンサイト<span>月60時間</span></p>
             <ul>
-              <li><span>訪問（4時間×月2回）</span><span class="num">8時間</span></li>
-              <li><span>業務とツールの調査・つなぎ方の設計</span><span class="num">12時間</span></li>
-              <li><span>つなぐ・仕組みをつくる作業</span><span class="num">30時間</span></li>
-              <li><span>社内への説明と引き継ぎ（オンライン）</span><span class="num">6時間</span></li>
-              <li><span>開発の流れの資料（いますぐつなげないシステム向け）</span><span class="num">4時間</span></li>
+              <li><span>訪問<span style="display:inline-block">（4時間×月2回・ご同席）</span></span><span class="num">8時間</span></li>
+              <li><span>画面共有でのつなぐ作業・仕組みづくり<span style="display:inline-block">（2時間×月8回・ご同席）</span></span><span class="num">16時間</span></li>
+              <li><span>社内への説明と手順書の仕上げ<span style="display:inline-block">（ご同席）</span></span><span class="num">6時間</span></li>
+              <li><span>業務とツールの調査・つなぎ方の設計<span style="display:inline-block">（手元で）</span></span><span class="num">14時間</span></li>
+              <li><span>手順・指示文の型と試験の準備<span style="display:inline-block">（手元で）</span></span><span class="num">12時間</span></li>
+              <li><span>つなげないシステムの解決の方法の検討</span><span class="num">4時間</span></li>
             </ul>
           </div>
         </div>
-        <p class="hours-note">チームの基本料金には、上の3つ（セミナー・共通の仕組み・質問への回答）の15時間が入ります。1人増えるごとに、個別の支援が月4時間増えます。内訳は目安です。御社の状況に合わせて、合計の時間の範囲で配分を変えます。</p>
+        <p class="hours-note">ご同席いただく時間の目安は、パーソナルが月6時間、チームが1人あたり月7時間（セミナー3時間と個別の支援4時間。代表の方は共通の仕組みづくりの5時間が加わります）、オンサイトが月30時間です。チームの基本料金には、上の4つ（セミナー・準備・共通の仕組み・質問への回答）の15時間が入ります。1人増えるごとに、個別の支援が月4時間増えます。内訳は目安です。御社の状況に合わせて、合計の時間の範囲で配分を変えます。</p>
         <dl class="spec">
           <dt>契約</dt><dd>1か月ごと。自動では更新しません。1か月で終えることも、翌月も続けることもできます。</dd>
-          <dt>稼働時間</dt><dd>打ち合わせ・調査・設定・つくる作業・説明の時間を合わせた時間です。訪問の移動の時間は含めません。時間を超えそうなときは、先にご相談し、追加の支援で承ります。</dd>
-          <dt>進め方</dt><dd>パーソナルとチームはオンラインです。画面を共有しながら、御社の PC で一緒に設定します。オンサイトは月2回、会社を訪ねます。</dd>
+          <dt>稼働時間</dt><dd>画面共有での作業・訪問・説明の時間と、手元での準備（手順や指示文の型づくり・調べもの）の時間を合わせた時間です。訪問の移動の時間は含めません。時間を超えそうなときは、先にご相談し、追加の支援で承ります。</dd>
+          <dt>進め方</dt><dd>画面を共有し、こちらが手順をお伝えしながら、御社の方に御社の PC を操作していただきます。パーソナルとチームはオンラインです。オンサイトは月2回訪問し、隣で一緒に操作します。</dd>
+          <dt>ご用意いただくもの</dt><dd>AI の契約（御社のアカウントでのお支払い）／使う PC と、ソフトを入れられる権限／使うツールのアカウント／担当の方の時間（画面共有に同席していただく時間。上の目安をご覧ください）</dd>
           <dt>交通費</dt><dd>オンサイトの訪問は、尾道市・福山市・三原市は無料です。それ以外の地域は、実費（公共交通機関の運賃、車の場合はガソリン代と高速料金）をいただきます。</dd>
           <dt>使う AI</dt><dd>基本は Claude Code（Anthropic 社の AI）をおすすめしています。御社の環境や目的に合わせて、ほかの AI も選べます。</dd>
-          <dt>含むもの</dt><dd>業務の洗い出し／AI の導入と設定／仕組みの設計とつくる作業／ツール選びの助言／担当の方への使い方の説明／手順書／効果の測定と改善</dd>
+          <dt>含むもの</dt><dd>業務の洗い出し／AI の導入と設定／仕組みの設計とつくる作業／ツール選びの助言／担当の方への使い方の説明／手順書づくり（御社の PC の AI で一緒に作成）／効果の測定と改善</dd>
           <dt>含まないもの</dt><dd>大がかりなシステム開発／夜間・休日の対応／稼働時間を超えた分（追加の支援で承ります）／AI・ツールの利用料（御社のアカウントでのお支払い）</dd>
         </dl>
         <h4 class="hours-title" id="fde-addon" style="margin-top:2.5rem">契約のあとの保守と追加の支援</h4>
-        <p class="hours-note">一度ご契約いただいた会社は、そのあとも、つくった仕組みの保守や、必要なときだけの支援を頼めます。御社の環境と仕組みを分かっている状態から始めるので、説明の手間なく進められます。</p>
+        <p class="hours-note">一度ご契約いただいた会社は、そのあとも、つくった仕組みの保守や、必要なときだけの支援を頼めます。仕組みは御社の PC の中にあるため、確かめるときも直すときも、画面を共有してこちらが手順をお伝えし、御社の方に操作していただきます。日時は前もって決めます。御社の環境と仕組みを分かっている状態から始めるので、説明の手間なく進められます。</p>
         <div class="table-scroll">
           <table class="table-stack">
             <thead><tr><th scope="col">支援の形</th><th scope="col">料金</th><th scope="col">内容</th></tr></thead>
             <tbody>
-              <tr><th scope="row">保守</th><td class="num" data-label="料金">月3万円</td><td data-label="内容">つくった仕組みが動いているかを月1回点検し、小さな直しとチャットでの質問への回答を承ります（月2時間まで・1か月ごと）。2時間を超える直しは、下のオンラインの料金で承ります</td></tr>
-              <tr><th scope="row">オンライン</th><td class="num" data-label="料金">1時間 1万2千円</td><td data-label="内容">画面を共有しながら、仕組みの直し・新しい業務への広げ方・使い方の相談を承ります（1時間ごと）</td></tr>
-              <tr><th scope="row">訪問</th><td class="num" data-label="料金">1時間 1万5千円</td><td data-label="内容">会社を訪ねて支援します。移動の時間は含めません。交通費は、上の月額のプランと同じ決まりです</td></tr>
+              <tr><th scope="row">保守</th><td class="num" data-label="料金">月3万円</td><td data-label="内容">月1回、画面共有（30分ほど）で、つくった仕組みが動いているかを一緒に確かめます。直すときも画面共有で、手順をお伝えしながら操作していただきます。チャットでの質問への回答も含みます（月2時間まで・1か月ごと・返信は平日のみ）。2時間を超える直しは、下のオンラインの料金で承ります</td></tr>
+              <tr><th scope="row">オンライン</th><td class="num" data-label="料金">1時間 1万2千円</td><td data-label="内容">画面を共有し、手順をお伝えしながら御社の方に操作していただきます。仕組みの直し・新しい業務への広げ方・使い方の相談を承ります（1時間ごと）</td></tr>
+              <tr><th scope="row">訪問</th><td class="num" data-label="料金">1時間 1万5千円</td><td data-label="内容">訪問し、隣で一緒に操作しながら支援します。移動の時間は含めません。交通費は、上の月額のプランと同じ決まりです</td></tr>
             </tbody>
           </table>
         </div>
+        <p class="hours-note">保守とオンライン・訪問の時間は、画面共有や訪問の時間と、直し方を調べて手順をまとめる時間を合わせた時間です。</p>
       </div>
 
       <div class="price-block">
