@@ -613,6 +613,15 @@ html:not(.js) [data-v]:empty::before { content: attr(data-v); }
 .hero--island.is-journey .journey-film.has-map:not(.use-video) { cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
 .hero--island.is-journey .journey-film.is-turning { cursor: grabbing !important; }
 .journey-turn { display: none; }
+/* 右下のボタン：地図の場面は「向きを戻す」、島に着いたら「動きを止める」（止まるのは島の動きだけなので） */
+.hero--island.is-journey:not(.is-arrived) .journey-film.has-map:not(.use-video) ~ .hero-pause { display: none; }
+.journey-reset {
+  position: absolute; right: 1.25rem; bottom: 1.1rem; z-index: 3;
+  font: inherit; font-size: 0.78rem; color: #fff; background: rgba(0, 0, 0, 0.35);
+  border: 1px solid #ff7a26; border-radius: 999px; padding: 0.35rem 0.9rem; cursor: pointer;
+}
+.journey-reset:hover { background: rgba(0, 0, 0, 0.55); }
+.journey-reset[hidden], .hero--island.is-arrived .journey-reset { display: none; }
 @media (min-width: 56.25rem) and (hover: hover) {
   .hero--island.is-journey .journey-film.has-map:not(.use-video) ~ .journey-turn {
     display: block; position: absolute; z-index: 3; left: 65%; bottom: 2.2rem; transform: translateX(-50%); margin: 0;
@@ -666,6 +675,7 @@ html:not(.js) [data-v]:empty::before { content: attr(data-v); }
 .jm-big .sub { font-size: max(calc(24px * var(--k)), 0.65rem); }
 .jm-big .jp { font-family: "Hiragino Sans", var(--head); font-size: max(calc(30px * var(--k)), 0.8rem); letter-spacing: calc(4px * var(--k)); text-transform: none; }
 .jm-rng { right: calc(70px * var(--k)); bottom: calc(90px * var(--k)); font-size: max(calc(34px * var(--k)), 0.8rem); transition: opacity 0.4s; }
+.hero--island .jm-rng { bottom: max(calc(90px * var(--k)), 3.6rem); } /* 右下のボタンに重ねない */
 .jm-rng .g { font-size: 0.53em; }
 .hero--island.is-journey:not(.is-moving) .jm-rng { opacity: 0 !important; }
 .jm-tag {

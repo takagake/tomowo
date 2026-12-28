@@ -245,8 +245,10 @@ async function init() {
 
   // カメラが山の中に入らないよう、真下の地形の高さを調べる（見る人が回したときだけ使う）
   function groundAt(x, z) {
-    const t = d.meta.grid, i = Math.round((x - t.x) / t.step), j = Math.round((z - t.z) / t.step);
-    return i < 0 || j < 0 || i >= t.w || j >= t.h ? 0 : Math.max(0, d.terrain[j * t.w + i] / 10);
+    const t = d.meta.grid, i = (x - t.x) / t.step, j = (z - t.z) / t.step, i0 = Math.floor(i), j0 = Math.floor(j);
+    if (i0 < 0 || j0 < 0 || i0 >= t.w - 1 || j0 >= t.h - 1) return 0;
+    const q = (a, b) => Math.max(0, d.terrain[b * t.w + a] / 10);
+    return lerp(lerp(q(i0, j0), q(i0 + 1, j0), i - i0), lerp(q(i0, j0 + 1), q(i0 + 1, j0 + 1), i - i0), j - j0);
   }
   const orbit = { yaw: 0, tilt: 0 };
 

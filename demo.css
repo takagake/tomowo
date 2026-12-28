@@ -38,6 +38,8 @@ body.embed { font-family: "BIZ UDPGothic", "Hiragino Sans", sans-serif; }
 .demo-ctl button[aria-pressed="true"], .demo-ctl button:hover { background: #fff; color: #10243a; }
 .demo-ctl input[type="range"] { flex: 1; accent-color: #ff7a26; min-width: 6rem; }
 .demo-ctl .demo-label { white-space: nowrap; opacity: 0.85; }
+.demo-ctl .demo-reset { border-color: #ff7a26; }
+.demo-ctl .demo-reset[hidden] { display: none; }
 .embed-light .demo-ctl { background: rgba(251, 250, 246, 0.9); color: #10243a; border: 1px solid #10243a; }
 .embed-light .demo-ctl button { color: #10243a; border-color: #10243a; }
 .embed-light .demo-ctl button[aria-pressed="true"], .embed-light .demo-ctl button:hover { background: #10243a; color: #fff; }
@@ -49,5 +51,6 @@ body.embed { font-family: "BIZ UDPGothic", "Hiragino Sans", sans-serif; }
   .demo-ctl { left: 0.4rem; right: 0.4rem; bottom: 0.4rem; gap: 0.4rem; padding: 0.3rem 0.4rem; font-size: 0.66rem; }
   .demo-ctl button { padding: 0.25rem 0.5rem; }
   .demo-hint { bottom: 3rem; font-size: 0.66rem; }
+  .demo-ctl .demo-reset:not([hidden]) + .demo-label { display: none; }
   .embed-light .demo-label { display: none; }
 }
