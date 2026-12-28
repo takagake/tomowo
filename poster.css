@@ -452,6 +452,11 @@ h1.stream, .stream, .intro-head, .case-lead-head, .sk-head, .sk-h2 span, .sk-cor
   .hero--island .hero-lead { font-size: 0.86rem; line-height: 1.7; margin-bottom: 1rem; }
   .hero--island .hero-lead > span { display: block; } /* 文の切れ目で必ず改行する（Safari でも同じ。wbr は使わない） */
 }
+/* スマホ：「現場経験の豊富な専門家が、直接、伴走支援します。」（24文字）は途中で折らず、必ず1行に収める。字間を詰め、狭い画面では文字も幅に合わせる（2026-12-28 本人の依頼） */
+@media (max-width: 29.99rem) {
+  .hero--island .hero-lead { letter-spacing: 0; font-size: min(0.86rem, calc((100vw - 3rem) / 24.5)); }
+  .hero--island .hero-lead > span:last-child { white-space: nowrap; }
+}
 @media (min-width: 25rem) and (max-width: 39.99rem) {
   .hero--island.is-journey .journey-cue { bottom: 25rem; } /* 幅の広いスマホは見出しの文字が大きく、下の一行も3行になる分だけ上げる */
 }

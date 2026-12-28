@@ -551,6 +551,11 @@ html:not(.js) [data-v]:empty::before { content: attr(data-v); }
 }
 .island-hint.is-used { opacity: 0; }
 @media (hover: none) { .island-hint-keys, .island-hint-more { display: none; } }
+/* スマホでは1行の短い案内にして、CIELA の名札を隠さない（2026-12-28） */
+@media (max-width: 39.99rem) {
+  .island-hint-rest, .island-hint-more { display: none; }
+  .hero--island .island-hint { top: 0.45rem; width: max-content; max-width: calc(100% - 1rem); padding: 0.3rem 0.8rem; font-size: min(0.7rem, 2.9vw); letter-spacing: 0; white-space: nowrap; }
+}
 @media (min-width: 60rem) { .island-hint { left: auto; right: 2rem; transform: none; top: 1.25rem; } }
 .hero--island .hero-credit { color: rgba(255, 255, 255, 0.85); max-width: calc(100% - 11rem); line-height: 1.5; }
 @media (max-width: 59.99rem) {

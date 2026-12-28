@@ -584,22 +584,38 @@ function init(data) {
 
   function label(text) {
     const cv = document.createElement("canvas");
-    cv.width = 256; cv.height = 96;
+    cv.width = 512; cv.height = 192;
     const x = cv.getContext("2d");
     x.fillStyle = "rgba(255,255,255,0.94)";
-    x.beginPath(); x.roundRect(8, 14, 240, 68, 34); x.fill();
+    x.beginPath(); x.roundRect(8, 8, 496, 148, 74); x.fill();
+    x.beginPath(); x.moveTo(232, 154); x.lineTo(280, 154); x.lineTo(256, 186); x.fill(); // 建物を指すしっぽ
     x.fillStyle = "#0a3d45";
-    x.font = "600 40px 'Cormorant Garamond', Georgia, serif";
+    x.font = "700 112px 'Cormorant Garamond', Georgia, serif";
     x.textAlign = "center"; x.textBaseline = "middle";
-    x.fillText(text, 128, 50);
+    x.fillText(text, 256, 86);
     const tex = new THREE.CanvasTexture(cv);
     tex.colorSpace = THREE.SRGBColorSpace;
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthWrite: false }));
-    sp.scale.set(3.2, 1.2, 1);
+    sp.center.set(0.5, 0); // しっぽの先を基準にして、上へ大きくなる
     return sp;
   }
-  const lc = label("CIELA"); lc.position.set(CIELA.bx, H(CIELA.bx, CIELA.bz) + 5.4, CIELA.bz); lc.userData.url = CIELA_URL; scene.add(lc); links.push(lc);
-  const lv = label("VIENA"); lv.position.set(VIENA.bx, H(VIENA.bx, VIENA.bz) + 4.4, VIENA.bz); lv.userData.url = VIENA_URL; scene.add(lv); links.push(lv);
+  // 宿の名札は、カメラの遠さや画面の大きさによらず、画面の上でいつも読める大きさにする（幅の px・2026-12-28）
+  const tagAt = new THREE.Vector3();
+  function draw() {
+    const h = stage.clientHeight || 1, px = stage.clientWidth < 960 ? 72 : 92;
+    camera.updateMatrixWorld();
+    [lc, lv].forEach(function (sp) {
+      const depth = -tagAt.copy(sp.position).applyMatrix4(camera.matrixWorldInverse).z;
+      const w = Math.max(0.1, depth) * 2 * Math.tan(camera.fov * Math.PI / 360) / h * px;
+      sp.scale.set(w, w * 0.375, 1);
+      // 建物が画面の端にあるときは、名札が切れないように内側へ寄せる
+      const W = stage.clientWidth, x = (tagAt.copy(sp.position).project(camera).x + 1) / 2 * W;
+      sp.center.x = x < 0 || x > W ? 0.5 : Math.max(0.1, Math.min(0.9, Math.max((x + px - W + 6) / px, Math.min(0.5, (x - 6) / px))));
+    });
+    renderer.render(scene, camera);
+  }
+  const lc = label("CIELA"); lc.position.set(CIELA.bx, H(CIELA.bx, CIELA.bz) + 4.9, CIELA.bz); lc.userData.url = CIELA_URL; scene.add(lc); links.push(lc);
+  const lv = label("VIENA"); lv.position.set(VIENA.bx, H(VIENA.bx, VIENA.bz) + 3.9, VIENA.bz); lv.userData.url = VIENA_URL; scene.add(lv); links.push(lv);
 
   // ---------- 木（丸い広葉樹。山は密に、集落はまばらに） ----------
   const treeR = rng(11);
@@ -1216,7 +1232,7 @@ function init(data) {
     camera.fov = w / h < 0.8 ? 46 : 34;
     camera.updateProjectionMatrix();
     // 大きさを変えると絵が消えるので、次のコマを待たずにその場で描き直す（待つと1コマ黒くなる・2026-12-28）
-    if (drawnOnce) renderer.render(scene, camera);
+    if (drawnOnce) draw();
     needsRender = true;
   }
   new ResizeObserver(resize).observe(stage);
@@ -1230,11 +1246,11 @@ function init(data) {
   let held = heroEl.classList.contains("is-journey");
   document.addEventListener("journey", function (e) {
     held = !e.detail.island; last = performance.now(); kick();
-    if (!held) { renderer.render(scene, camera); drawnOnce = true; } // 見え始めの1コマ目から絵がある状態にする
+    if (!held) { draw(); drawnOnce = true; } // 見え始めの1コマ目から絵がある状態にする
   });
   // 地図の間に、見えない所で1回描いておく。強くフリックして一気に島へ来ても、描く準備の待ちで空の画面を見せない
   if (held) setTimeout(function () {
-    const warm = function () { if (!drawnOnce) { renderer.render(scene, camera); drawnOnce = true; } };
+    const warm = function () { if (!drawnOnce) { draw(); drawnOnce = true; } };
     if (renderer.compileAsync) renderer.compileAsync(scene, camera).then(warm, warm); else warm();
   }, 700);
   function kick() { needsRender = true; }
@@ -1253,7 +1269,7 @@ function init(data) {
     }
     if (!stopped) ambient(dt);
     if (stopped && !active && !needsRender && rippleT >= 1) return;
-    renderer.render(scene, camera);
+    draw();
     placeSay();
     drawnOnce = true;
     needsRender = false;
