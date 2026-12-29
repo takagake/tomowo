@@ -508,3 +508,20 @@ h1.stream, .stream, .intro-head, .case-lead-head, .sk-head, .sk-h2 span, .sk-cor
 
 /* トップの見出しの下の文：パソコンでも文の切れ目で改行する（2文目が途中で折れていた・2026-12-29） */
 .hero--island .hero-lead > span { display: block; }
+
+/* 幅の狭いスマホ（384px 以下）：上の帯の「無料相談」と、トップの案内の「瀬戸内隠れ家リゾート」が右にはみ出していた（2026-12-29） */
+@media (max-width: 24rem) {
+  .site-header .wrap { gap: 0.5rem; padding: 0 0.9rem; }
+  .site-header .brand { font-size: 1.3rem; letter-spacing: 0.04em; }
+  .menu-toggle { padding: 0.3rem 0.7rem; font-size: 0.8rem; }
+  .header-cta { padding: 0.45rem 0.8rem; letter-spacing: 0.06em; }
+  .idx-ja { white-space: normal; text-align: right; letter-spacing: 0.08em; min-width: 0; }
+}
+/* 320px のスマホで、事例の写真・宿のカード・メールアドレスが右にはみ出していた（格子の中身が中の長い語の幅まで広がるため・2026-12-29） */
+.case-hero .wrap > *, .sk-grid > * { min-width: 0; }
+.prose a[href^="mailto:"] { overflow-wrap: anywhere; }
+/* 320px で、英字の大見出し（Credentials など）と事例の見出し（改行しない行）が右にはみ出していた：画面の幅に合わせて文字を小さくする（2026-12-29） */
+@media (max-width: 24rem) {
+  h2[data-en]::before { font-size: min(3rem, 13vw); }
+  .case-lead-head { font-size: min(1.7rem, calc((100vw - 3rem) / 11.6)); }
+}
