@@ -376,7 +376,7 @@ h1.stream, .stream, .intro-head, .case-lead-head, .sk-head, .sk-h2 span, .sk-cor
 .ai-cases h4 { font-family: var(--head); font-weight: 900; font-size: 1.05rem; color: var(--sea); padding-bottom: 0.5rem; border-bottom: 1px solid rgba(16,36,58,.25); margin: 0 0 0.7rem; }
 .ai-cases ul { list-style: none; margin: 0; padding: 0; }
 .ai-cases li { font-size: 0.9rem; line-height: 1.8; padding: 0.3rem 0 0.3rem 1rem; position: relative; }
-.ai-cases li::before { content: ""; position: absolute; left: 0; top: 0.95rem; width: 0.4rem; height: 0.4rem; border-radius: 50%; background: var(--citrus); }
+.ai-cases li::before { content: ""; position: absolute; left: 0; top: 0.95rem; width: 0.4rem; height: 0.4rem; border-radius: 50%; background: var(--ink); }
 
 /* 2026-12-24 相談のページ：Google フォームの埋め込み */
 .form-frame--live { display: block; padding: 0; min-height: 0; background: #fff; }
@@ -495,9 +495,10 @@ h1.stream, .stream, .intro-head, .case-lead-head, .sk-head, .sk-h2 span, .sk-cor
 
 /* サービスのページ：文だけの一覧・サービス名・補足（2026-12-29） */
 .sk-menu--text li { font-size: 0.95rem; color: var(--ink); }
+@media (min-width: 64rem) { .sk-menu--two { grid-template-columns: repeat(2, 1fr); } }   /* 2つだけの一覧は2列（2026-12-29） */
 .svc-list { list-style: none; margin: 1.2rem 0 0; padding: 0; max-width: var(--measure); }
 .svc-list li { position: relative; padding: 0.35rem 0 0.35rem 1.1rem; line-height: 1.8; }
-.svc-list li::before { content: ""; position: absolute; left: 0; top: 1rem; width: 0.4rem; height: 0.4rem; border-radius: 50%; background: var(--citrus); }
+.svc-list li::before { content: ""; position: absolute; left: 0; top: 1rem; width: 0.4rem; height: 0.4rem; border-radius: 50%; background: var(--ink); }
 .svc-note { max-width: var(--measure); margin: 1.2rem 0 0; }
 .svc-name { font-size: 1rem; letter-spacing: 0.14em; margin: 0 0 1rem; }
 #komon .price { margin-bottom: 1rem; }
