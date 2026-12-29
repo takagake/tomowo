@@ -488,6 +488,8 @@ h1.stream, .stream, .intro-head, .case-lead-head, .sk-head, .sk-h2 span, .sk-cor
 .hours li { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 0.45rem 0; border-bottom: 1px solid rgba(16, 36, 58, 0.14); font-size: 0.88rem; line-height: 1.6; }
 .hours li .num { flex: none; font-variant-numeric: tabular-nums; }
 .hours-note { margin: 0.9rem 0 0; font-size: 0.8rem; color: var(--ink-soft); }
+.hours li.hours-sub { font-weight: 700; }   /* チームの目安：基本と個別支援の小計（2026-12-29） */
+.hours li.hours-in { padding-left: 1em; color: var(--ink-soft); }
 /* AI 導入支援の料金表：中身の列が長くなったので、プラン名・月額・稼働時間は折らない */
 .price-block .table-stack thead th, .price-block .table-stack tbody th, .price-block .table-stack td.num, .price-block .table-stack td[data-label="稼働時間"] { white-space: nowrap; }
 /* 表の中の .num は表のセルに戻す（上の .num の display:block で、料金の列だけ罫線がずれていた）。スマホ幅の縦並びは style.css のまま */
