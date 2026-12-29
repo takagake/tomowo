@@ -490,6 +490,7 @@ h1.stream, .stream, .intro-head, .case-lead-head, .sk-head, .sk-h2 span, .sk-cor
 .hours-note { margin: 0.9rem 0 0; font-size: 0.8rem; color: var(--ink-soft); }
 .hours li.hours-sub { font-weight: 700; }   /* チームの目安：基本と個別支援の小計（2026-12-29） */
 .hours li.hours-in { padding-left: 1em; color: var(--ink-soft); }
+.price-block:has(> .table-scroll:last-child) { border-bottom: 0; }   /* 表で終わる枠は、表の最後の線と二重にならないよう枠の下の線を消す（2026-12-29） */
 /* AI 導入支援の料金表：中身の列が長くなったので、プラン名・月額・稼働時間は折らない */
 .price-block .table-stack thead th, .price-block .table-stack tbody th, .price-block .table-stack td.num, .price-block .table-stack td[data-label="稼働時間"] { white-space: nowrap; }
 /* 表の中の .num は表のセルに戻す（上の .num の display:block で、料金の列だけ罫線がずれていた）。スマホ幅の縦並びは style.css のまま */
