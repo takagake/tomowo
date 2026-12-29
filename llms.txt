@@ -11,7 +11,11 @@
 - [無料相談](https://takagake.jp/contact.html): オンライン30分
 
 ## 実績と人物
-- [事例](https://takagake.jp/cases.html): 自身が営む宿で動いている AI の自動化と、AI でつくった制作事例
+- [事例](https://takagake.jp/cases.html): 自身が営む宿で動いている AI の自動化と、AI と一緒につくった自主制作の作品
+  - [話しかけて直せる、Web サイト](https://takagake.jp/works-site.html): このサイトを、構成案・文章の下書き・デザイン・プログラム・検索向けの設定・公開の作業まで AI と一緒につくった流れと、人が決めたこと
+  - [作戦会議風の道のりアニメーション](https://takagake.jp/works-briefing.html): 尾道港から百島の宿までを、国土地理院と OpenStreetMap の公開データだけで描いた 3D の線画アニメーション
+  - [歩ける 3D の島](https://takagake.jp/works-island.html): 百島の岬を、実際の地形と建物のデータから組み立てた、ブラウザで歩ける 3D の島
+  - [本から学んだ、動くグラフィック](https://takagake.jp/works-maeda.html): John Maeda の作品集を AI に読ませ、その考え方からつくった、このサイトの背景のグラフィック
 - [瀬戸内隠れ家リゾート](https://takagake.jp/setouchi.html): 尾道市百島で2016年から営む貸別荘の歩み
 - [プロフィール](https://takagake.jp/about.html): 広告・IT業界26年（毎日放送、サイバーエージェント、万田発酵、せとうちDMO 等）。広島県よろず支援拠点 生産性向上支援センター サポーター
 - [よくある質問](https://takagake.jp/faq.html)

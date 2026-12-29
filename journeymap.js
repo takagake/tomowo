@@ -383,4 +383,11 @@ async function init() {
   document.dispatchEvent(new CustomEvent("journeymap-ready"));
 }
 
-init().catch((e) => fail(e && e.message));
+// 3D のデータは、ページの読み込みが終わってから取りに行く。遅い回線で、見出しの文字が先に出るように（2026-12-29）
+function afterLoad(fn) {
+  let done = false; const go = () => { if (!done) { done = true; fn(); } };
+  if (document.readyState === "complete") return go();
+  addEventListener("load", go, { once: true });
+  setTimeout(go, 2500);
+}
+afterLoad(() => init().catch((e) => fail(e && e.message)));

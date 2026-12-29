@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://takagake.jp/sitemap.xml
