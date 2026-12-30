@@ -574,7 +574,7 @@ html:not(.js) [data-v]:empty::before { content: attr(data-v); }
 @media (max-width: 47.99rem) { .closing--photo { padding-top: 13rem; background-position: 30% 20%; } }
 
 /* ===== 2026-12-23 追加：最初の画面の「道のり」（journey.js）。スクロールで尾道港→百島の宿へ進み、着いたら 3D の島へ ===== */
-.journey-film, .journey-rail, .journey-cue, .credit-film { display: none; }
+.journey-film, .journey-rail, .credit-film { display: none; }
 .hero--island.is-journey { position: sticky; z-index: 1; background: #04080b; min-height: calc(100svh - 4.5rem); }
 /* スマホでアドレスバーが縮んだとき、最初の画面の下に出るすき間を同じ暗い色にする */
 @media (hover: none) { .journey-track { background: linear-gradient(#04080b 60%, #061016); } }
@@ -599,15 +599,6 @@ html:not(.js) [data-v]:empty::before { content: attr(data-v); }
 .journey-rail li.is-now { border-color: var(--citrus); color: #fff; font-weight: 700; }
 .hero--island.is-arrived .journey-rail { opacity: 0; pointer-events: none; }
 
-.hero--island.is-journey .journey-cue {
-  display: block; position: absolute; z-index: 2; left: 50%; bottom: 3.2rem; transform: translateX(-50%);
-  margin: 0; padding: 0.45rem 1rem; border-radius: 999px; font-size: 0.78rem; white-space: nowrap; color: #fff;
-  background: rgba(0, 0, 0, 0.4); border: 1px solid rgba(255, 255, 255, 0.3); transition: opacity 0.4s;
-}
-.journey-cue::after { content: "↓"; margin-left: 0.5rem; display: inline-block; animation: cue-bob 1.6s ease-in-out infinite; }
-@keyframes cue-bob { 50% { transform: translateY(3px); } }
-.hero--island.is-moving .journey-cue, .hero--island.is-arrived .journey-cue { opacity: 0; }
-
 @media (min-width: 60rem) {
   /* PC：見出しは左、映像は右に寄せ、左の端は暗がりに溶かす */
   /* 映像の下端（映像の中の出典の行）は画面の外に出し、出典はページの文字で出す */
@@ -617,7 +608,6 @@ html:not(.js) [data-v]:empty::before { content: attr(data-v); }
   .hero--island.is-journey .journey-film > video, .hero--island.is-journey .journey-film > canvas { -webkit-mask-image: linear-gradient(90deg, transparent 0, rgba(0,0,0,0.35) 22%, #000 42%); mask-image: linear-gradient(90deg, transparent 0, rgba(0,0,0,0.35) 22%, #000 42%); }
   .journey-film video { object-position: 6% 50%; }
   .hero--island.is-journey .journey-rail { left: auto; right: 1.25rem; top: 1.1rem; width: min(36rem, 48%); font-size: 0.78rem; }
-  .hero--island.is-journey .journey-cue { left: 65%; bottom: 4.2rem; }
 }
 /* 地図はドラッグで回せる（journey.js）。スマホでは横に動かすと回り、縦に動かすとページが進む */
 .hero--island.is-journey .journey-film.has-map:not(.use-video) { cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
@@ -769,6 +759,5 @@ html:not(.js) [data-v]:empty::before { content: attr(data-v); }
   .hero--island.is-journey .hero-status { display: none; }
   .hero--island.is-journey .journey-film { bottom: auto; height: calc(36svh + 3.5rem); }
   .hero--island.is-journey .journey-film > video, .hero--island.is-journey .journey-film > canvas { -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent 100%); mask-image: linear-gradient(180deg, #000 72%, transparent 100%); }
-  .hero--island.is-journey .journey-cue { top: calc(36svh - 1.2rem); bottom: auto; }
   .hero--island.is-journey .hero-credit { font-size: 0.62rem; }
 }
