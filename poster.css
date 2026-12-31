@@ -315,6 +315,7 @@ h2.sk-h2[data-en]::before { font-size: clamp(2.6rem, 7vw, 5rem) !important; marg
 .sk-nums dt { font-family: var(--display); font-size: clamp(3.4rem, 7vw, 5rem); line-height: 1; font-variant-numeric: lining-nums; }
 .sk-nums dt small { font-family: var(--head); font-size: 0.9rem; font-weight: 700; margin-left: 0.2rem; }
 .sk-nums dd { margin: 0.5rem 0 0; font-size: 0.82rem; color: var(--ink-soft); }
+.sk-core .sk-note { grid-column: 1 / -1; font-size: 0.72rem; line-height: 1.7; color: var(--ink-soft); }   /* 数字の注釈（2026-12-31） */
 
 .sk-steps, .sk-skills { counter-reset: sk; list-style: none; padding: 0; margin: 0; display: grid; gap: 2rem 2rem; }
 @media (min-width: 48rem) { .sk-steps { grid-template-columns: repeat(2, 1fr); } }
