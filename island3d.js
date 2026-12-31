@@ -988,7 +988,8 @@ function init(data) {
   const keys = {};
   let target = null, yaw = 0.8, phase = 0, swing = 0, heroVisible = true, firstMove = true;
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
-  const hint = heroEl.querySelector(".island-hint");
+  // トップは「Let's Play!」の吹き出し、見本のページは文字の案内
+  const hint = heroEl.querySelector(".pad-call") || heroEl.querySelector(".island-hint");
   if (hint) hint.hidden = false;
 
   function pick(e) {

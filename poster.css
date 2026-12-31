@@ -470,6 +470,8 @@ h1.stream, .stream, .intro-head, .case-lead-head, .sk-head, .sk-h2 span, .sk-cor
 
 /* 事例の一覧の説明：スマホで2行になるときは、文の切れ目で折る（2026-12-25） */
 .cl-res .nb { display: inline-block; }
+/* 作業時間は句点で区切らず、次の行に分ける（2026-12-31） */
+.cl-res .cl-time { display: block; }
 
 /* AI 導入支援の時間の内訳（2026-12-26） */
 .hours-title { margin: 0.5rem 0 1rem; font-family: var(--head); font-size: 1.05rem; letter-spacing: 0.06em; }
