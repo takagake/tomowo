@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>無料相談の申し込み｜TAKAGAKE</title>
+<title>AI 導入・集客の無料相談（オンライン30分）｜TAKAGAKE</title>
 <meta name="description" content="オンラインで30分、無料でご相談いただけます。AI の導入、集客、ブランドづくり、地域の事業の立ち上げについて、お困りのことを伺います。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -23,7 +23,7 @@
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="TAKAGAKE">
 <meta property="og:locale" content="ja_JP">
-<meta property="og:title" content="無料相談の申し込み｜TAKAGAKE">
+<meta property="og:title" content="AI 導入・集客の無料相談（オンライン30分）｜TAKAGAKE">
 <meta property="og:description" content="オンラインで30分、無料でご相談いただけます。AI の導入、集客、ブランドづくり、地域の事業の立ち上げについて、お困りのことを伺います。">
 <meta property="og:url" content="https://takagake.jp/contact.html">
 <meta property="og:image" content="https://takagake.jp/images/og-profile.jpg">
@@ -40,7 +40,7 @@
    "@type": "ContactPage",
    "@id": "https://takagake.jp/contact.html#webpage",
    "url": "https://takagake.jp/contact.html",
-   "name": "無料相談の申し込み｜TAKAGAKE",
+   "name": "AI 導入・集客の無料相談（オンライン30分）｜TAKAGAKE",
    "description": "オンラインで30分、無料でご相談いただけます。AI の導入、集客、ブランドづくり、地域の事業の立ち上げについて、お困りのことを伺います。",
    "isPartOf": {
     "@id": "https://takagake.jp/#website"
@@ -148,7 +148,7 @@
         (function () {
           var form = document.getElementById("tg-form"), sink = document.getElementById("tg-form-sink"), done = document.getElementById("tg-done"), sent = false;
           form.addEventListener("submit", function () { sent = true; form.querySelector(".tg-submit").disabled = true; form.querySelector(".tg-submit").textContent = "送信しています…"; });
-          sink.addEventListener("load", function () { if (!sent) return; form.hidden = true; done.hidden = false; done.focus(); });
+          sink.addEventListener("load", function () { if (!sent) return; form.hidden = true; done.hidden = false; done.focus(); (window.dataLayer = window.dataLayer || []).push({ event: "generate_lead", lead_source: "free_consultation_form" }); sent = false; });
         })();
       </script>
     </div>
