@@ -496,6 +496,11 @@ h1.stream, .stream, .intro-head, .case-lead-head, .sk-head, .sk-h2 span, .sk-cor
 .svc-list li { position: relative; padding: 0.35rem 0 0.35rem 1.1rem; line-height: 1.8; }
 .svc-list li::before { content: ""; position: absolute; left: 0; top: 1rem; width: 0.4rem; height: 0.4rem; border-radius: 50%; background: var(--ink); }
 .svc-note { max-width: var(--measure); margin: 1.2rem 0 0; }
+/* 優先度の低い補足（チームの例・ご契約について）は小さめ・薄めにする（2026-12-31） */
+.svc-note.is-fine, .svc-list.is-fine li { font-size: 0.85rem; color: var(--ink-soft); }
+.svc-list.is-fine li { padding: 0.2rem 0 0.2rem 1rem; }
+.svc-list.is-fine li::before { top: 0.85rem; width: 0.32rem; height: 0.32rem; background: var(--ink-soft); }
+.hours-title.is-fine { font-size: 0.92rem; }
 .svc-name { font-size: 1rem; letter-spacing: 0.14em; margin: 0 0 1rem; }
 #komon .price { margin-bottom: 1rem; }
 
