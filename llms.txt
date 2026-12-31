@@ -12,6 +12,7 @@
 
 ## 実績と人物
 - [事例](https://takagake.jp/cases.html): 自身が営む宿で動いている AI の自動化と、AI と一緒につくった自主制作の作品
+  - [予約メールから、宿帳へ自動で記入する](https://takagake.jp/cases-yado.html): 予約サイトから Gmail に届く通知メールを AI が読み、Google スプレッドシートの宿帳へ1時間ごとに書き写す仕組み。新しい予約だけを自動にし、変更とキャンセルは人が承認する。年に約17時間の書き写しが不要に
   - [話しかけて直せる、Web サイト](https://takagake.jp/works-site.html): このサイトを、構成案・文章の下書き・デザイン・プログラム・検索向けの設定・公開の作業まで AI と一緒につくった流れと、人が決めたこと
   - [作戦会議風の道のりアニメーション](https://takagake.jp/works-briefing.html): 尾道港から百島の宿までを、国土地理院と OpenStreetMap の公開データだけで描いた 3D の線画アニメーション
   - [歩ける 3D の島](https://takagake.jp/works-island.html): 百島の岬を、実際の地形と建物のデータから組み立てた、ブラウザで歩ける 3D の島

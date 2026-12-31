@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>予約メールを宿帳へ自動転記｜Gmail とスプレッドシートを AI でつなぐ、宿の事務の自動化事例｜TAKAGAKE</title>
+<meta name="description" content="予約サイトから届く Gmail の通知メールを AI が読み、Google スプレッドシートの宿帳へ自動で書き写す仕組みの事例。新しい予約だけを自動にし、変更とキャンセルは人が確かめる。年に約17時間の書き写しが不要になりました。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;500&amp;family=Shippori+Mincho+B1:wght@700&amp;family=Zen+Kaku+Gothic+New:wght@400;500;700;900&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;500&amp;family=Shippori+Mincho+B1:wght@700&amp;family=Zen+Kaku+Gothic+New:wght@400;500;700;900&amp;display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;500&amp;family=Shippori+Mincho+B1:wght@700&amp;family=Zen+Kaku+Gothic+New:wght@400;500;700;900&amp;display=swap"></noscript>
+<link rel="stylesheet" href="style.css?v=6da325b0">
+<link rel="stylesheet" href="poster.css?v=75d02b7b">
+<style>
+/* このページだけの図：予約メール → AI → 宿帳 の流れ */
+.yflow { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.8rem; }
+@media (min-width: 48rem) { .yflow { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.4rem; } }
+.yflow li { position: relative; border: 1px solid var(--ink); background: #fff; padding: 1.1rem 1.2rem 1.2rem; }
+.yflow b { display: block; font-family: var(--head); font-weight: 900; font-size: 1.05rem; letter-spacing: 0.04em; }
+.yflow span { display: block; margin-top: 0.35rem; font-size: 0.86rem; line-height: 1.7; color: var(--ink-soft); }
+.yflow li + li::before { content: "↓"; position: absolute; left: 50%; top: -0.85rem; transform: translate(-50%, -50%); font-size: 1rem; color: var(--sea); }
+@media (min-width: 48rem) { .yflow li + li::before { content: "→"; left: -1.2rem; top: 50%; } }
+.yflow-human { margin: 1rem 0 0; padding: 0.9rem 1.2rem; border-left: 3px solid var(--sea); background: rgba(14, 106, 115, 0.06); font-size: 0.88rem; line-height: 1.8; }
+.yresult { display: grid; gap: 1rem; margin: 0; }
+@media (min-width: 40rem) { .yresult { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.yresult div { border-top: 1px solid var(--ink); padding-top: 0.7rem; }
+.yresult dt { font-size: 0.8rem; color: var(--ink-soft); }
+.yresult dd { margin: 0.2rem 0 0; font-family: var(--head); font-weight: 900; font-size: 1.35rem; }
+.yresult small { display: block; font-family: inherit; font-weight: 400; font-size: 0.78rem; color: var(--ink-soft); line-height: 1.6; margin-top: 0.2rem; }
+</style>
+<script src="field.js?v=413c6583" defer></script>
+<script src="menu.js?v=0ccfe76c" defer></script>
+<!-- seo:start -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-52GJ3D6');</script>
+<link rel="canonical" href="https://takagake.jp/cases-yado.html">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#10243a">
+<meta name="author" content="高掛智朗">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="TAKAGAKE">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:title" content="予約メールを宿帳へ自動転記｜Gmail とスプレッドシートを AI でつなぐ、宿の事務の自動化事例｜TAKAGAKE">
+<meta property="og:description" content="予約サイトから届く Gmail の通知メールを AI が読み、Google スプレッドシートの宿帳へ自動で書き写す仕組みの事例。新しい予約だけを自動にし、変更とキャンセルは人が確かめる。年に約17時間の書き写しが不要になりました。">
+<meta property="og:url" content="https://takagake.jp/cases-yado.html">
+<meta property="og:image" content="https://takagake.jp/images/works-yado.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebPage",
+   "@id": "https://takagake.jp/cases-yado.html#webpage",
+   "url": "https://takagake.jp/cases-yado.html",
+   "name": "予約メールを宿帳へ自動転記｜Gmail とスプレッドシートを AI でつなぐ、宿の事務の自動化事例｜TAKAGAKE",
+   "description": "予約サイトから届く Gmail の通知メールを AI が読み、Google スプレッドシートの宿帳へ自動で書き写す仕組みの事例。新しい予約だけを自動にし、変更とキャンセルは人が確かめる。年に約17時間の書き写しが不要になりました。",
+   "isPartOf": {
+    "@id": "https://takagake.jp/#website"
+   },
+   "inLanguage": "ja"
+  },
+  {
+   "@type": "Article",
+   "@id": "https://takagake.jp/cases-yado.html#article",
+   "headline": "予約メールから、宿帳へ自動で記入する",
+   "description": "予約サイトから届く Gmail の通知メールを AI が読み、Google スプレッドシートの宿帳へ自動で書き写す仕組みの事例。新しい予約だけを自動にし、変更とキャンセルは人が確かめる。年に約17時間の書き写しが不要になりました。",
+   "author": {
+    "@id": "https://takagake.jp/#person"
+   },
+   "datePublished": "2026-12-31",
+   "url": "https://takagake.jp/cases-yado.html",
+   "image": "https://takagake.jp/images/works-yado.jpg",
+   "inLanguage": "ja"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "ホーム",
+     "item": "https://takagake.jp/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "事例",
+     "item": "https://takagake.jp/cases.html"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "予約メールから、宿帳へ自動で記入する",
+     "item": "https://takagake.jp/cases-yado.html"
+    }
+   ]
+  }
+ ]
+}
+</script>
+<!-- seo:end -->
+</head>
+<body>
+<!-- seo:gtm --><noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-52GJ3D6" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript><!-- /seo:gtm -->
+<a class="skip" href="#main">本文へ</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="./">TAKAGAKE</a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">メニュー</button>
+    <nav class="nav" id="site-nav" aria-label="メインメニュー">
+      <ul>
+        <li><a href="service.html">サービス</a></li>
+        <li><a href="cases.html" aria-current="page">事例</a></li>
+        <li><a href="setouchi.html">瀬戸内隠れ家リゾート</a></li>
+        <li><a href="about.html">プロフィール</a></li>
+      </ul>
+    </nav>
+    <a class="btn btn--small header-cta" href="contact.html">無料相談</a>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap page-head page-head--work">
+    <h1 data-en="Case">予約メールから、<span style="white-space:nowrap">宿帳へ自動で記入する</span></h1>
+    <p>尾道市百島で営む瀬戸内隠れ家リゾートでは、予約サイトから届く通知メールを AI が読み、Google スプレッドシートの宿帳（宿泊台帳）へ自動で書き写しています。新しい予約は自動で記入し、変更とキャンセルは人が確かめてから反映します。</p>
+  </div>
+
+  <section class="work-hero">
+    <div class="wrap">
+      <figure class="work-figure">
+        <ol class="yflow" aria-label="予約メールから宿帳までの流れ">
+          <li><b>予約メール</b><span>予約サイトから Gmail に届く、お名前・日付・人数・料金の入ったメール</span></li>
+          <li><b>AI が書き写す</b><span>1時間ごとにメールを読み、宿帳の決まった列に合わせて書き写す</span></li>
+          <li><b>宿帳</b><span>年ごとの Google スプレッドシートで、棟ごとにシートを分けている。書いた直後に読み直して確かめる</span></li>
+        </ol>
+        <p class="yflow-human">変更・キャンセル・判断に迷う予約は、書き込まずに知らせます。人が予約番号を確かめて承認したものだけを反映します。</p>
+        <figcaption>仕組みの流れ。実際のお客様のお名前や予約番号は、このページに載せていません。</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section work-section">
+    <div class="wrap work-body">
+      <dl class="work-meta">
+        <dt>対象</dt><dd>自分の宿（CIELA・VIENA の2棟）の宿帳。2026年10月から使っています</dd>
+        <dt>道具</dt><dd>Claude Code（AI）、Gmail、Google スプレッドシート、Mac の定時実行</dd>
+        <dt>AI の役割</dt><dd>仕組みのプログラムづくり、メールの読み取りと書き写し、書いた結果の読み直し、止まったときの知らせ</dd>
+        <dt>人が決めたこと</dt><dd>自動にする範囲、宿帳の書き方の決まり、変更とキャンセルの承認</dd>
+      </dl>
+      <div class="work-text">
+        <h2 class="work-h">こんなときに</h2>
+        <p>「予約が入るたびに、通知メールを見ながら台帳へ手で書き写している」「書き写しの間違いを、あとで直すことがある」。そんなときに、届いたメールの内容を AI がスプレッドシートへ転記し、人は確かめることに時間を使えるようにする方法です。</p>
+
+        <h2 class="work-h">Gmail の予約メールを、スプレッドシートへ自動転記する</h2>
+        <ol class="work-steps">
+          <li><strong>読む</strong>予約サイト（サイトコントローラーの「手間いらず」など）から Gmail に届く予約の通知メールを、1時間ごとに読みます。</li>
+          <li><strong>書き写す</strong>お名前・利用日・泊数・人数・料金・予約番号などを、宿帳の決まった列に合わせて書き写します。2棟をまとめて貸し切る予約は、2つの棟の行に分けて書く、といった宿ごとの決まりも組み込んでいます。</li>
+          <li><strong>確かめる</strong>書いた直後に宿帳を読み直し、日付や料金の表示、泊数、予約番号が合っているかを確かめます。</li>
+          <li><strong>人に渡す</strong>変更・キャンセル・判断に迷う予約は書き込まずに、承認待ちとして知らせます（詳しくは次の見出し）。</li>
+          <li><strong>見張る</strong>仕組みが止まったり、エラーが出たりしたときは、別の見張りの仕組みがメールで知らせます。</li>
+        </ol>
+
+        <h2 class="work-h">新しい予約だけ自動、変更とキャンセルは人が確かめる</h2>
+        <p>自動で書き込むのは、新しい予約だけにしています。次のような予約は、書き込まずに知らせ、人が確かめてから反映します。</p>
+        <ul>
+          <li>予約の変更（人数や日付が変わったもの）</li>
+          <li>キャンセル（承認した予約番号の行だけを消します）</li>
+          <li>2棟を貸し切るのに人数が少ないなど、判断に迷うもの</li>
+          <li>一度にたくさん届いたとき（いつもと違う動きのおそれがあるため）</li>
+        </ul>
+        <p>宿帳は、宿泊税の申告やスタッフへの支払いの集計の元になります。間違って消したり書き換えたりすると影響が広がるので、戻しにくい操作ほど人の確認を残しています。</p>
+
+        <h2 class="work-h">結果</h2>
+        <dl class="yresult">
+          <div><dt>書き写しの時間</dt><dd>年に約17時間が不要<small>予約は年に約200件、1件の書き写しに約5分かかっていた分</small></dd></div>
+          <div><dt>自動で拾える予約</dt><dd>約85%<small>2026年分の手書きの宿帳と照らした割合。残りは手間いらずを経由しない予約サイトや、LINE・電話の予約で、手で入力しています</small></dd></div>
+          <div><dt>書き写しの間違い</dt><dd>出ていません<small>人の手による書き写しをやめたため。使い始めて半年未満の結果です</small></dd></div>
+        </dl>
+
+        <h2 class="work-h">つくる中でつまずいたこと</h2>
+        <ul>
+          <li>書き込んだ日付や料金が、宿帳で数字のまま表示されたことがありました。値だけでなく、画面に見える表示まで読み直して確かめるようにしています。</li>
+          <li>Mac がスリープを繰り返す時間帯に、1時間ごとの実行が止まったことがありました。実行の時刻を決める方式に変え、止まったときはメールで知らせる見張りも同じ時刻に動くようにしました。</li>
+        </ul>
+
+        <h2 class="work-h">こんな業務に</h2>
+        <p>宿の予約に限らず、メールで届いた内容を表に書き写している業務なら、同じ考え方で自動にできます。たとえば、ネットショップの注文、Web サイトからの問い合わせや申し込み、取引先からの発注のメールです。</p>
+        <p>お客様の業務では、お客様のパソコンとアカウントに AI の環境を整え、画面共有で手順をお伝えしながら一緒につくります。詳しくは<a href="service.html#ai">AI 導入・実装の伴走支援</a>をご覧ください。</p>
+        <p><a class="link-more" href="cases.html">事例の一覧へ</a></p>
+      </div>
+    </div>
+  </section>
+  <section class="idx-call">
+    <div class="wrap">
+      <a class="call" href="contact.html"><span class="call-en">Contact</span><span class="call-ja">30分、無料で相談する</span></a>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <a class="brand" href="./">TAKAGAKE</a>
+    <ul>
+      <li>広島県尾道市</li>
+      <li><a href="faq.html">よくある質問</a></li>
+      <li><a href="privacy.html">個人情報の取り扱い</a></li>
+      <li><a href="mailto:tomowo.takagake@gmail.com">tomowo.takagake@gmail.com</a></li>
+    </ul>
+    <small>© 2026 TAKAGAKE</small>
+  </div>
+</footer>
+<script src="reveal.js?v=bbaa0b7e" defer></script>
+</body>
+</html>
