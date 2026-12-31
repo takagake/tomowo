@@ -10,7 +10,7 @@
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;500&amp;family=Shippori+Mincho+B1:wght@700&amp;family=Zen+Kaku+Gothic+New:wght@400;500;700;900&amp;display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;500&amp;family=Shippori+Mincho+B1:wght@700&amp;family=Zen+Kaku+Gothic+New:wght@400;500;700;900&amp;display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;500&amp;family=Shippori+Mincho+B1:wght@700&amp;family=Zen+Kaku+Gothic+New:wght@400;500;700;900&amp;display=swap"></noscript>
-<link rel="stylesheet" href="style.css?v=f21a363a">
+<link rel="stylesheet" href="style.css?v=7f2ff622">
 <link rel="stylesheet" href="poster.css?v=e4f5bf11">
 <script src="field.js?v=413c6583" defer></script>
 <script src="menu.js?v=0ccfe76c" defer></script>
@@ -147,8 +147,11 @@
       <script>
         (function () {
           var form = document.getElementById("tg-form"), sink = document.getElementById("tg-form-sink"), done = document.getElementById("tg-done"), sent = false;
+          // トップの島の隠しスポット「軍殿山」から来たら、合言葉を相談の内容に入れておく（特典：相談を45分に）
+          var secret = /[?&]aikotoba=ikusando(&|$)/.test(location.search), fb = document.getElementById("f-body");
+          if (secret && fb && !fb.value) fb.value = "合言葉：いくさんど\n\n";
           form.addEventListener("submit", function () { sent = true; form.querySelector(".tg-submit").disabled = true; form.querySelector(".tg-submit").textContent = "送信しています…"; });
-          sink.addEventListener("load", function () { if (!sent) return; form.hidden = true; done.hidden = false; done.focus(); (window.dataLayer = window.dataLayer || []).push({ event: "generate_lead", lead_source: "free_consultation_form" }); sent = false; });
+          sink.addEventListener("load", function () { if (!sent) return; form.hidden = true; done.hidden = false; done.focus(); (window.dataLayer = window.dataLayer || []).push({ event: "generate_lead", lead_source: "free_consultation_form", aikotoba: secret ? "ikusando" : "" }); sent = false; });
         })();
       </script>
     </div>

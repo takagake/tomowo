@@ -936,7 +936,8 @@ function init(data) {
     // 体験の紹介も、公式サイトの各ページ（2026-12-28 に確認）に書かれている事実だけ
     { place: "瀬戸内隠れ家リゾート", title: "トリマランカヤックと SUP", body: "左右に浮きのあるトリマランは、ペダルとレバーで座ったまま進み、風のある日は帆でも走ります。SUP は宿の前の浜から。どちらも受付は4月下旬〜10月下旬です。", url: ACT_URL, link: "体験のページを見る", x: KP.x, z: KP.z },
     { place: "瀬戸内隠れ家リゾート", title: "ビーチサウナ", body: "海辺に張ったテントサウナを、1組で貸切。温まったら、目の前の海が水風呂です。上がったあとは、海を眺めながら外気浴を。受付は通年です。", url: SAUNA_URL, link: "ビーチサウナのページを見る", x: SA.x + 2.4, z: SA.z + 2.4 },
-    { place: "森の上", title: "次は、あなたの仕事の番です", body: "宿で動いている仕組みと同じ考え方で、業務の自動化から集客、ブランドづくり、新しい事業の立ち上げまでお手伝いします。まずは無料相談（30分）でお話を聞かせてください。", x: top.x, z: top.z }
+    // 隠しスポット：登りきった人へのご褒美。着くと紙吹雪が上がる。特典（相談を45分に）は 2026-12-31 に本人が決定
+    { place: "軍殿山", title: "ここまで登った方へ", body: "見つけてくださって、ありがとうございます。無料相談のお申し込み時に合言葉「いくさんど」をお伝えいただくと、30分の相談を45分に延長いたします。", url: "contact.html?aikotoba=ikusando", link: "合言葉つきで相談する", self: true, secret: true, x: top.x, z: top.z }
   ];
   const gem = new THREE.OctahedronGeometry(0.5);
   const ringG = new THREE.RingGeometry(1.05, 1.35, 40);
@@ -967,6 +968,28 @@ function init(data) {
   });
   let splashT = 1;
   const splashAt = new THREE.Vector3();
+  // 軍殿山（隠しスポット）に着いたときの紙吹雪（サイトの色。動きを減らす設定では出さない）
+  const confG = new THREE.PlaneGeometry(0.8, 0.45);
+  const CONF_COLORS = ["#f2c230", "#ef5a4a", "#1fa9a5", "#ff8fb1", "#ffffff", "#4f8cff"];
+  const confetti = [];
+  for (let i = 0; i < 70; i++) {
+    const m = new THREE.Mesh(confG, new THREE.MeshBasicMaterial({ color: CONF_COLORS[i % CONF_COLORS.length], side: THREE.DoubleSide, transparent: true, opacity: 0, depthWrite: false }));
+    m.visible = false; m.userData.v = new THREE.Vector3(); m.userData.spin = new THREE.Vector3(); scene.add(m); confetti.push(m);
+  }
+  let confT = 1;
+  function burst(at) {
+    if (reduced) return;
+    confT = 0;
+    confetti.forEach(function (m) {
+      const a = Math.random() * Math.PI * 2, sp = 2.5 + Math.random() * 5.5;
+      m.position.set(at.x, at.y + 2.2, at.z);
+      m.userData.v.set(Math.cos(a) * sp, 10 + Math.random() * 8, Math.sin(a) * sp);
+      m.userData.spin.set((Math.random() - 0.5) * 14, (Math.random() - 0.5) * 14, (Math.random() - 0.5) * 14);
+      m.rotation.set(Math.random() * 6, Math.random() * 6, Math.random() * 6);
+      m.material.opacity = 1; m.visible = true;
+    });
+    kick();
+  }
   // 泳いだあとに残る輪
   const wakes = [0, 1, 2].map(function () {
     const m = new THREE.Mesh(new THREE.RingGeometry(0.5, 0.62, 28).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0, depthWrite: false }));
@@ -1190,7 +1213,7 @@ function init(data) {
     card.querySelector(".island-card-body").textContent = p.body;
     const a = card.querySelector(".island-card-link");
     if (a) {
-      if (p.url) { a.href = p.url; a.textContent = p.link; a.hidden = false; }
+      if (p.url) { a.href = p.url; a.textContent = p.link; a.hidden = false; a.target = p.self ? "_self" : "_blank"; }
       else { a.hidden = true; a.removeAttribute("href"); }
     }
     card.hidden = false;
@@ -1295,6 +1318,17 @@ function init(data) {
       me.aL.rotation.z = -cheer; me.aR.rotation.z = cheer;
     }
     let busy = swimming;
+    if (confT < 1) {
+      confT = Math.min(1, confT + dt / 3.2); busy = true;
+      confetti.forEach(function (m) {
+        const v = m.userData.v;
+        v.y -= 9 * dt; v.multiplyScalar(Math.pow(0.35, dt)); // 重力と空気の抵抗で、ひらひら落ちる
+        m.position.addScaledVector(v, dt);
+        m.rotation.x += m.userData.spin.x * dt; m.rotation.y += m.userData.spin.y * dt; m.rotation.z += m.userData.spin.z * dt;
+        m.material.opacity = confT < 0.7 ? 1 : 1 - (confT - 0.7) / 0.3;
+        if (confT >= 1) m.visible = false;
+      });
+    }
     if (splashT < 1) {
       splashT = Math.min(1, splashT + dt * 2.2); busy = true;
       splash.forEach(function (m, i) {
@@ -1314,7 +1348,14 @@ function init(data) {
     for (let i = 0; i < pois.length; i++) {
       if (Math.hypot(walker.position.x - pois[i].x, walker.position.z - pois[i].z) < 3) { near = pois[i]; break; }
     }
-    if (near !== current) showCard(near);
+    if (near !== current) {
+      if (near && near.secret) {
+        // 紙吹雪とばんざい。スマホはカードが上に出て紙吹雪を隠すので、紙吹雪を見せてからカードを出す
+        burst(walker.position); jump();
+        if (small && !reduced) { current = near; setTimeout(function () { if (current === near) { showCard(near); kick(); } }, 1400); }
+        else showCard(near);
+      } else showCard(near);
+    }
 
     const zooming = zoom(dt);
     lookGoal.copy(walker.position).add(lookShift); lookGoal.y = Math.max(0, ground) * 0.5;
