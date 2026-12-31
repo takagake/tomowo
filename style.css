@@ -672,16 +672,21 @@ html:not(.js) [data-v]:empty::before { content: attr(data-v); }
 @media (max-width: 26rem) { .pad-call { right: 0.75rem; } }
 /* スマホ・タブレット：上は説明文なので、コントローラーの上の縁にシールのように重ねる。揺れは上下でなく小さく傾ける */
 @media (max-width: 59.99rem) {
-  .pad-call { bottom: 6.15rem; }
+  .pad-call { bottom: 8.1rem; } /* コントローラーの真上（しっぽの先が上の縁に触れる） */
   .pad-call-en { font-size: 1.1rem; padding: 0.36rem 0.85rem 0.42rem; }
-  .pad-call-en::after, .pad-call-ja { display: none; }
+  .pad-call-ja { display: none; }
+  /* 矢印は残す。少し短くして、十字キーの上の縁を指す */
+  .pad-call-en::after { left: 1rem; bottom: -0.5rem; border-width: 0.55rem 0.42rem 0 0.16rem; }
   .hero--island.is-3d .pad-call:not([hidden]) { animation: pad-call-in 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) both, pad-call-tilt 2.4s 0.6s ease-in-out infinite; }
 }
 /* 幅の狭いスマホ（320px 前後）：コントローラーが「無料相談」に重なるので、右下を軸に少し小さくする（2026-12-31） */
 @media (max-width: 22rem) {
   .island-pad { transform: scale(0.78); transform-origin: 100% 100%; }
-  .pad-call { width: 8.9rem; bottom: 5.3rem; }
+  .pad-call { width: 8.9rem; bottom: 6.65rem; }
 }
+/* 背の低いスマホ（高さ 600px 以下）：上に余地がないので、吹き出しはコントローラーの上の縁に重ねる */
+@media (max-width: 59.99rem) and (max-height: 37.5rem) { .pad-call { bottom: 6.15rem; } }
+@media (max-width: 22rem) and (max-height: 37.5rem) { .pad-call { bottom: 5.3rem; } }
 @keyframes pad-call-tilt { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(3deg); } }
 /* あいさつの吹き出し（場所は island3d.js が人の頭の上に合わせる） */
 .island-say {
@@ -791,7 +796,7 @@ html:not(.js) [data-v]:empty::before { content: attr(data-v); }
 .hero--island.is-journey.is-arrived .credit-film { display: none; }
 @media (max-width: 59.99rem) {
   /* スマホ：最初の画面を1画面に収め、映像は見出しの上。道のりの間は小さな札を隠して高さを空ける */
-  .hero--island.is-journey { padding-top: 36svh; padding-bottom: 4.6rem; }
+  .hero--island.is-journey { padding-top: 36svh; padding-bottom: clamp(4.6rem, calc(100svh - 34rem), 7.5rem); } /* 2026-12-31：文字のまとまりを上げ、コントローラーと吹き出しの場所を空ける。背の低い画面は地図の大きな文字に重ならないよう、上げる量を減らす（元は 4.6rem） */
   .hero--island.is-journey .hero-status { display: none; }
   .hero--island.is-journey .journey-film { bottom: auto; height: calc(36svh + 3.5rem); }
   .hero--island.is-journey .journey-film > video, .hero--island.is-journey .journey-film > canvas { -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent 100%); mask-image: linear-gradient(180deg, #000 72%, transparent 100%); }
