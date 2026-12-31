@@ -582,18 +582,26 @@ function init(data) {
     if (b.kind === "ciela") CIELA = o; else VIENA = o;
   });
 
+  // 宿の名札はゴシック体（サイトの本文と同じ Zen Kaku Gothic New・2026-12-31 利用者の依頼）。
+  // 書体の読み込みが名札より遅いときは、読み込み後に描き直す
+  const TAG_FONT = "700 100px 'Zen Kaku Gothic New', 'Hiragino Sans', sans-serif";
   function label(text) {
     const cv = document.createElement("canvas");
     cv.width = 512; cv.height = 192;
     const x = cv.getContext("2d");
+    function paint() {
+    x.clearRect(0, 0, 512, 192);
     x.fillStyle = "rgba(255,255,255,0.94)";
     x.beginPath(); x.roundRect(8, 8, 496, 148, 74); x.fill();
     x.beginPath(); x.moveTo(232, 154); x.lineTo(280, 154); x.lineTo(256, 186); x.fill(); // 建物を指すしっぽ
     x.fillStyle = "#0a3d45";
-    x.font = "700 112px 'Cormorant Garamond', Georgia, serif";
+    x.font = TAG_FONT; x.letterSpacing = "6px";
     x.textAlign = "center"; x.textBaseline = "middle";
-    x.fillText(text, 256, 86);
+    x.fillText(text, 256, 84);
+    }
+    paint();
     const tex = new THREE.CanvasTexture(cv);
+    if (document.fonts && document.fonts.load) document.fonts.load(TAG_FONT, text).then(function () { paint(); tex.needsUpdate = true; kick(); }).catch(function () {});
     tex.colorSpace = THREE.SRGBColorSpace;
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthWrite: false }));
     sp.center.set(0.5, 0); // しっぽの先を基準にして、上へ大きくなる
