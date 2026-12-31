@@ -524,3 +524,6 @@ h1.stream, .stream, .intro-head, .case-lead-head, .sk-head, .sk-h2 span, .sk-cor
   h2[data-en]::before { font-size: min(3rem, 13vw); }
   .case-lead-head { font-size: min(1.7rem, calc((100vw - 3rem) / 11.6)); }
 }
+
+/* 個人情報のページ：見出しを h2 にしたので、前の h3 と同じ大きさに保つ（2026-12-31） */
+.policy h2 { font-size: 1.15rem; }
