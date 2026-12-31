@@ -677,6 +677,11 @@ html:not(.js) [data-v]:empty::before { content: attr(data-v); }
   .pad-call-en::after, .pad-call-ja { display: none; }
   .hero--island.is-3d .pad-call:not([hidden]) { animation: pad-call-in 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) both, pad-call-tilt 2.4s 0.6s ease-in-out infinite; }
 }
+/* 幅の狭いスマホ（320px 前後）：コントローラーが「無料相談」に重なるので、右下を軸に少し小さくする（2026-12-31） */
+@media (max-width: 22rem) {
+  .island-pad { transform: scale(0.78); transform-origin: 100% 100%; }
+  .pad-call { width: 8.9rem; bottom: 5.3rem; }
+}
 @keyframes pad-call-tilt { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(3deg); } }
 /* あいさつの吹き出し（場所は island3d.js が人の頭の上に合わせる） */
 .island-say {
