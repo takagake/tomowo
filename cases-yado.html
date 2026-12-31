@@ -13,15 +13,6 @@
 <link rel="stylesheet" href="style.css?v=6da325b0">
 <link rel="stylesheet" href="poster.css?v=2d16ce8d">
 <style>
-/* このページだけの図：予約メール → AI → 宿帳 の流れ */
-.yflow { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.8rem; }
-@media (min-width: 48rem) { .yflow { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.4rem; } }
-.yflow li { position: relative; border: 1px solid var(--ink); background: #fff; padding: 1.1rem 1.2rem 1.2rem; }
-.yflow b { display: block; font-family: var(--head); font-weight: 900; font-size: 1.05rem; letter-spacing: 0.04em; }
-.yflow span { display: block; margin-top: 0.35rem; font-size: 0.86rem; line-height: 1.7; color: var(--ink-soft); }
-.yflow li + li::before { content: "↓"; position: absolute; left: 50%; top: -0.85rem; transform: translate(-50%, -50%); font-size: 1rem; color: var(--sea); }
-@media (min-width: 48rem) { .yflow li + li::before { content: "→"; left: -1.2rem; top: 50%; } }
-.yflow-human { margin: 1rem 0 0; padding: 0.9rem 1.2rem; border-left: 3px solid var(--sea); background: rgba(14, 106, 115, 0.06); font-size: 0.88rem; line-height: 1.8; }
 .yresult { display: grid; gap: 1rem; margin: 0; }
 @media (min-width: 40rem) { .yresult { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .yresult div { border-top: 1px solid var(--ink); padding-top: 0.7rem; }
@@ -133,12 +124,10 @@
   <section class="work-hero">
     <div class="wrap">
       <figure class="work-figure">
-        <ol class="yflow" aria-label="予約メールから宿帳までの流れ">
-          <li><b>予約メール</b><span>予約サイトから Gmail に届く、お名前・日付・人数・料金の入ったメール</span></li>
-          <li><b>AI が書き写す</b><span>1時間ごとにメールを読み、宿帳の決まった列に合わせて書き写す</span></li>
-          <li><b>宿帳</b><span>年ごとの Google スプレッドシートで、棟ごとにシートを分けている。書いた直後に読み直して確かめる</span></li>
-        </ol>
-        <p class="yflow-human">変更・キャンセル・判断に迷う予約は、書き込まずに知らせます。人が予約番号を確かめて承認したものだけを反映します。</p>
+        <picture>
+          <source media="(max-width: 40rem)" srcset="images/yado-flow-sp.webp" width="800" height="1100">
+          <img src="images/yado-flow.webp" width="1600" height="900" alt="予約メールから宿帳までの流れ。予約サイトから Gmail に届く通知を、AI が1時間ごとに読んで宿帳の決まった列へ書き写し、書いた直後に読み直して確かめる。変更・キャンセル・判断に迷う予約は、人が確かめてから反映する。">
+        </picture>
         <figcaption>仕組みの流れ。実際のお客様のお名前や予約番号は、このページに載せていません。</figcaption>
       </figure>
     </div>
@@ -223,7 +212,7 @@
       <li><a href="privacy.html">個人情報の取り扱い</a></li>
       <li><a href="mailto:tomowo.takagake@gmail.com">tomowo.takagake@gmail.com</a></li>
     </ul>
-    <small>© 2026 TAKAGAKE</small>
+    <small>© 2027 TAKAGAKE</small>
   </div>
 </footer>
 <script src="reveal.js?v=bbaa0b7e" defer></script>

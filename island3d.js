@@ -210,7 +210,7 @@ function init(data) {
   canvas.className = "island-canvas";
   canvas.tabIndex = 0;
   canvas.setAttribute("role", "img");
-  canvas.setAttribute("aria-label", "百島の福田の岬のあたりを、国土地理院の標高と建物の位置のデータから作った3D。クリックした場所へ人物が歩き、光る目印に近づくと説明が出ます。海ではトリマランカヤックと SUP、浜ではビーチサウナを楽しむ人が動いています。CIELA と VIENA の建物をクリックすると、宿のページが新しいタブで開きます");
+  canvas.setAttribute("aria-label", "百島の福田の岬のあたりを、国土地理院の標高と建物の位置のデータから作った3D。クリックした場所へ人物が歩き、光る目印に近づくと説明が出ます。海ではトリマランカヤックと SUP、浜ではビーチサウナを楽しむ人と、釣りをする親子が動いています。CIELA と VIENA の建物をクリックすると、宿のページが新しいタブで開きます");
   stage.appendChild(canvas);
 
   const scene = new THREE.Scene();
@@ -844,6 +844,46 @@ function init(data) {
   const DP = { x: SA.x - 1.2 }; DP.z = shoreZ(DP.x, -5);
   dip.g.position.set(DP.x, H(DP.x, DP.z), DP.z); scene.add(dip.g);
 
+  // 釣りをする親子（2026-12-31 利用者の依頼：CIELA の左の砂浜）。海のほうを向いて竿を出し、浮きが波で揺れる
+  // 海の向きは、浜の線（x が増えると z も増える）に直角で、z が大きい側
+  const FX = -30, FZ = shoreZ(-30, 3), FDIR = Math.atan2(-0.78, 0.63);
+  const angler = person({ shirt: "#f4f4ef", vest: "#3f9a63", pants: "#2c3e63", cap: "#f2a11d", arm: 0.8 });
+  const angKid = person({ shirt: "#ff6f91", pants: "#3a8fd0", cap: "#ffd23f" }, 0.66);
+  const fishers = new THREE.Group();
+  fishers.add(angler.g, angKid.g);
+  angKid.g.position.set(1.7, 0, 0.35);
+  // 竿：手元から海のほうへ斜めに出す。tip は竿の先（竿の中の位置）
+  function rod(p, len, color) {
+    const r = new THREE.Group(), hand = new THREE.Vector3(0.05, 1.45, 0.62);
+    r.add(fuse([{ g: gTube(0.03, 0.06, len, 6), c: color, p: [0, len / 2, 0] }, { g: gTube(0.1, 0.1, 0.16, 10), c: DARK, p: [0.1, 0.3, 0], r: [0, 0, Math.PI / 2] }]));
+    r.position.copy(hand); r.rotation.x = 0.95; p.g.add(r);
+    reach(p.aL, hand.clone().add(new THREE.Vector3(-0.08, 0.05, 0))); reach(p.aR, hand.clone().add(new THREE.Vector3(0.08, -0.05, 0)));
+    return { g: r, tip: new THREE.Vector3(0, len, 0) };
+  }
+  const rods = [rod(angler, 3.6, "#2f3a44"), rod(angKid, 2.4, "#e2432f")];
+  fishers.position.set(FX, H(FX, FZ), FZ); fishers.rotation.y = FDIR; scene.add(fishers);
+  addCollider(FX + 0.6, FZ, FDIR, 1.6, 0.9);
+  // 浮き（赤と白）と、竿の先から浮きまでの糸
+  const lineMat = new THREE.LineBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.85 });
+  const casts = rods.map(function (r, i) {
+    const bob = fuse([{ g: gBall(0.17), c: "#e2302f", p: [0, 0.08, 0] }, { g: gBall(0.17), c: "#ffffff", p: [0, -0.08, 0], s: [1, 0.7, 1] }]);
+    scene.add(bob);
+    const geo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
+    const line = new THREE.Line(geo, lineMat); line.frustumCulled = false; scene.add(line);
+    return { r: r, bob: bob, line: line, far: i ? 2.2 : 3.4, ph: i * 1.7, tipW: new THREE.Vector3() };
+  });
+  function castsOn(t) {
+    const fx = Math.sin(FDIR), fz = Math.cos(FDIR);
+    casts.forEach(function (c) {
+      c.r.g.rotation.x = 0.95 + Math.sin(t * 1.3 + c.ph) * 0.03;
+      c.r.g.updateMatrixWorld(true); c.tipW.copy(c.r.tip); c.r.g.localToWorld(c.tipW);
+      c.bob.position.set(c.tipW.x + fx * c.far, 0.08 + Math.sin(t * 2 + c.ph) * 0.06, c.tipW.z + fz * c.far);
+      const a = c.line.geometry.attributes.position;
+      a.setXYZ(0, c.tipW.x, c.tipW.y, c.tipW.z); a.setXYZ(1, c.bob.position.x, c.bob.position.y + 0.1, c.bob.position.z); a.needsUpdate = true;
+    });
+  }
+  castsOn(0);
+
   // カヤックと SUP の目印は、人が歩いて行ける砂の上（水ぎわの低い所を避ける）
   const KP = { x: -9.5, z: shoreZ(-9.5, 4) };
   while (H(KP.x, KP.z) < 0.45 && KP.z > 0) KP.z -= 0.2;
@@ -872,6 +912,7 @@ function init(data) {
     kid.aL.rotation.z = -2.5 + Math.sin(t * 3) * 0.25; kid.aR.rotation.z = 2.5 - Math.sin(t * 3) * 0.25;
     dip.aL.rotation.z = -2.45 + Math.sin(t * 2.4) * 0.3; dip.aR.rotation.z = 2.45 - Math.sin(t * 2.4) * 0.3;
     relax.lL.rotation.x = -1.02 + Math.sin(t * 1.2) * 0.05;
+    castsOn(t);
     puffs.forEach(function (m, i) {
       const k = (t * 0.3 + i / 4) % 1;
       m.position.set(0.75 + k * 0.9, 5.2 + k * 2.8, -0.5); m.scale.setScalar(0.45 + k * 1.5); m.material.opacity = 0.6 * (1 - k);
@@ -1044,7 +1085,9 @@ function init(data) {
     { p: dip, reach: 10, lines: ["こんにちは！", "海が水風呂なんです！", "つめたくて気持ちいい！"] },
     { p: crew[1], reach: 19, wave: 0.25, lines: ["こんにちは〜！", "風で進むんですよ！", "いい風です！"] },
     { p: stand, reach: 17, lines: ["こんにちは！", "SUP、楽しいですよ！", "海の上は気持ちいい！"] },
-    { p: kid, reach: 17, lines: ["こんにちはー！", "わーい！", "おさかな、いるかな？"] }
+    { p: kid, reach: 17, lines: ["こんにちはー！", "わーい！", "おさかな、いるかな？"] },
+    { p: angler, reach: 7.5, lines: ["こんにちは！", "親子で釣りをしています", "なにが釣れるかな？"] },
+    { p: angKid, reach: 7.5, lines: ["こんにちはー！", "あ、浮きが動いた！", "つれるまで、まつよ！"] }
   ];
   const mine = ["こんにちは！", "いい天気ですね！", "だれかいませんか〜？"];
   const say = document.createElement("div");
