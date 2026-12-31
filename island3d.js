@@ -210,7 +210,7 @@ function init(data) {
   canvas.className = "island-canvas";
   canvas.tabIndex = 0;
   canvas.setAttribute("role", "img");
-  canvas.setAttribute("aria-label", "百島の福田の岬のあたりを、国土地理院の標高と建物の位置のデータから作った3D。クリックした場所へ人物が歩き、光る目印に近づくと説明が出ます。海ではトリマランカヤックと SUP、浜ではビーチサウナを楽しむ人と、釣りをする親子が動いています。CIELA と VIENA の建物をクリックすると、宿のページが新しいタブで開きます");
+  canvas.setAttribute("aria-label", "百島の福田の岬のあたりを、国土地理院の標高と建物の位置のデータから作った3D。クリックした場所へ人物が歩き、光る目印に近づくと説明が出ます。海ではトリマランカヤックと SUP、浜ではビーチサウナを楽しむ人と、釣りをする親子が動いています。人物は海に入ると水着に着替えて泳ぎます。CIELA と VIENA の建物をクリックすると、宿のページが新しいタブで開きます");
   stage.appendChild(canvas);
 
   const scene = new THREE.Scene();
@@ -947,6 +947,24 @@ function init(data) {
   const walker = new THREE.Group();
   const me = person({ shirt: "#f2c230", pants: "#31506b", shoes: "#f7f7f2", scarf: "#0e6a73", arm: 0.8, leg: 0.95 });
   walker.add(me.g);
+  // 海に入ると水着に着替えて泳ぐ（2026-12-31 利用者の依頼）。水着の姿を別に作り、入れ替える
+  const swim = person({ pants: "#ff4f7b", hair: "#ffd23f", leg: 0.22 }); // 黄色の水泳帽（髪の形を帽子の色にする）
+  swim.g.visible = false; walker.add(swim.g);
+  let cur = me, swimming = false, lean = 0, wakeT = 0;
+  // 着替えの瞬間に出す白いしぶき
+  const splashG = new THREE.SphereGeometry(0.22, 8, 6);
+  const splash = [0, 1, 2, 3, 4, 5, 6, 7].map(function (i) {
+    const m = new THREE.Mesh(splashG, new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0, depthWrite: false }));
+    m.userData.a = (i / 8) * Math.PI * 2; scene.add(m); return m;
+  });
+  let splashT = 1;
+  const splashAt = new THREE.Vector3();
+  // 泳いだあとに残る輪
+  const wakes = [0, 1, 2].map(function () {
+    const m = new THREE.Mesh(new THREE.RingGeometry(0.5, 0.62, 28).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0, depthWrite: false }));
+    m.userData.t = 1; scene.add(m); return m;
+  });
+  const SWIM_DEPTH = -0.2, SWIM_LIMIT = -30; // 泳ぎ始める海底の高さ（画面の単位）と、岸から泳いで行ける距離（メートル）
   scene.add(walker);
   // 始まりは CIELA と VIENA の間の浜（陸に入るまで岬の中ほどへ寄せる）
   const start = { x: (CIELA.x + VIENA.x) / 2, z: (CIELA.z + VIENA.z) / 2 };
@@ -971,8 +989,13 @@ function init(data) {
     ray.setFromCamera(ndc, camera);
     const hit = ray.intersectObject(terrain, false)[0];
     if (linkAt() ) return; // 宿の建物の上では歩かせない（開くのは click のとき1回だけ）
-    if (hit && hit.point.y > 0.3) {
-      target = hit.point.clone();
+    let spot = hit && hit.point.y > 0.3 ? hit.point.clone() : null;
+    if (!spot && ray.ray.direction.y < 0) { // 海の上を押したら、海面の点を行き先にする（泳いで行ける所だけ）
+      const k = (0.05 - ray.ray.origin.y) / ray.ray.direction.y, p = ray.ray.origin.clone().addScaledVector(ray.ray.direction, k);
+      if (SD(p.x, p.z) > -200) spot = p; // 泳げる範囲の外なら、端まで泳いで止まる
+    }
+    if (spot) {
+      target = spot;
       ripple.position.set(target.x, target.y + 0.08, target.z);
       rippleT = 0;
       kick();
@@ -1090,6 +1113,7 @@ function init(data) {
     { p: angKid, reach: 7.5, lines: ["こんにちはー！", "あ、浮きが動いた！", "つれるまで、まつよ！"] }
   ];
   const mine = ["こんにちは！", "いい天気ですね！", "だれかいませんか〜？"];
+  const mineSwim = ["海、気持ちいい〜！", "水着に着替えました！", "すいすい〜"];
   const say = document.createElement("div");
   say.className = "island-say"; say.setAttribute("aria-hidden", "true");
   heroEl.insertBefore(say, card0());
@@ -1117,8 +1141,8 @@ function init(data) {
       f.n = f.n || 0; say.textContent = f.lines[f.n % f.lines.length]; f.n++;
       f.p.g.getWorldPosition(at); target = null;
       yaw = Math.atan2(at.x - walker.position.x, at.z - walker.position.z); walker.rotation.y = yaw; // 相手のほうを向く
-    } else { say.textContent = mine[mineN % mine.length]; mineN++; }
-    talk = f || { p: me }; talkT = TALK; say.classList.add("is-in"); heroEl.classList.add("is-talking"); kick();
+    } else { const ls = swimming ? mineSwim : mine; say.textContent = ls[mineN % ls.length]; mineN++; }
+    talk = f || { p: cur }; talkT = TALK; say.classList.add("is-in"); heroEl.classList.add("is-talking"); kick();
   }
   // 吹き出しを頭の上に合わせ、手を振る。続いている間は true
   function talking(dt) {
@@ -1130,7 +1154,7 @@ function init(data) {
       if (talk.wave !== undefined) talk.p.aR.rotation.z = talk.wave;
       talk = null; say.classList.remove("is-in"); heroEl.classList.remove("is-talking"); return true;
     }
-    me.aR.rotation.z = Math.max(me.aR.rotation.z, 2.45 + w);
+    if (!swimming) me.aR.rotation.z = Math.max(me.aR.rotation.z, 2.45 + w);
     if (talk.wave !== undefined) talk.p.aR.rotation.z = 2.45 - w;
     return true;
   }
@@ -1192,7 +1216,7 @@ function init(data) {
   const right = new THREE.Vector3(-fwd.z, 0, fwd.x);
 
   function blocked(x, z) {
-    if (H(x, z) < 0.3) return true;
+    if (H(x, z) < 0.3 && SD(x, z) <= SWIM_LIMIT) return true; // 沖へは出ない
     return hitCollider(x, z, 0.25);
   }
 
@@ -1207,7 +1231,7 @@ function init(data) {
     }
     let moving = false;
     if (dir.lengthSq() > 0) {
-      const step = 8 * dt;
+      const step = (swimming ? 4.5 : 8) * dt;
       const nx = walker.position.x + dir.x * step, nz = walker.position.z + dir.z * step;
       if (!blocked(nx, nz)) { walker.position.x = nx; walker.position.z = nz; moving = true; }
       else if (!blocked(nx, walker.position.z)) { walker.position.x = nx; moving = true; }
@@ -1226,14 +1250,55 @@ function init(data) {
     }
     const ground = H(walker.position.x, walker.position.z);
     if (hop > 0) { hop += hopV * dt; hopV -= 26 * dt; if (hop <= 0) { hop = 0; hopV = 0; } }
-    walker.position.y = ground + (hop > 0 ? hop : moving ? Math.abs(Math.sin(phase)) * 0.14 : 0);
-    // 歩くと手足を交互に振る。止まったら、なめらかに下ろす
-    swing += ((moving ? 1 : 0) - swing) * Math.min(1, dt * 12);
-    if (swing < 0.01) swing = 0;
-    const sw = Math.sin(phase) * 0.8 * swing;
-    me.lL.rotation.x = sw; me.lR.rotation.x = -sw; me.aL.rotation.x = -sw; me.aR.rotation.x = sw;
-    const cheer = Math.min(1, hop * 1.4) * 2.3; // ジャンプの間は両手を上げる
-    me.aL.rotation.z = -cheer; me.aR.rotation.z = cheer;
+    // 海の深い所に入ったら水着に、浜へ上がったら元の服に着替える（しぶきで隠す）
+    const wet = ground < SWIM_DEPTH;
+    if (wet !== swimming) {
+      swimming = wet; cur = wet ? swim : me; me.g.visible = !wet; swim.g.visible = wet;
+      splashAt.set(walker.position.x, 0.4, walker.position.z); splashT = 0; hop = 0; hopV = 0;
+    }
+    if (swimming) {
+      // 動いている間はうつ伏せでクロール、止まると立ち泳ぎ。体は海面に合わせて浮き沈みする
+      lean += ((moving ? 1 : 0) - lean) * Math.min(1, dt * 6);
+      walker.position.y = 0.05 + (hop > 0 ? hop : Math.sin(t * 2.2) * 0.06);
+      swim.g.rotation.x = 0.2 + lean * 1.15;
+      swim.g.position.set(0, -1.45 + lean * 0.9, -lean * 1.1);
+      if (moving) phase += dt * 2;
+      swim.aL.rotation.set(phase * 0.55 * lean - (1 - lean) * 0.6, 0, -(1 - lean) * (0.9 + Math.sin(t * 3) * 0.35));
+      swim.aR.rotation.set((phase * 0.55 + Math.PI) * lean - (1 - lean) * 0.6, 0, (1 - lean) * (0.9 + Math.sin(t * 3) * 0.35));
+      const kickK = Math.sin(t * 10) * 0.35;
+      swim.lL.rotation.x = kickK; swim.lR.rotation.x = -kickK;
+      wakeT -= dt;
+      if (moving && wakeT <= 0) { // 泳いだ所に輪を残す
+        wakeT = 0.45;
+        const w = wakes.reduce(function (a, b) { return a.userData.t > b.userData.t ? a : b; });
+        w.position.set(walker.position.x, 0.1, walker.position.z); w.userData.t = 0;
+      }
+      swing = 0;
+    } else {
+      lean = 0; swim.g.position.set(0, 0, 0); swim.g.rotation.x = 0;
+      walker.position.y = ground + (hop > 0 ? hop : moving ? Math.abs(Math.sin(phase)) * 0.14 : 0);
+      // 歩くと手足を交互に振る。止まったら、なめらかに下ろす
+      swing += ((moving ? 1 : 0) - swing) * Math.min(1, dt * 12);
+      if (swing < 0.01) swing = 0;
+      const sw = Math.sin(phase) * 0.8 * swing;
+      me.lL.rotation.x = sw; me.lR.rotation.x = -sw; me.aL.rotation.x = -sw; me.aR.rotation.x = sw;
+      const cheer = Math.min(1, hop * 1.4) * 2.3; // ジャンプの間は両手を上げる
+      me.aL.rotation.z = -cheer; me.aR.rotation.z = cheer;
+    }
+    let busy = swimming;
+    if (splashT < 1) {
+      splashT = Math.min(1, splashT + dt * 2.2); busy = true;
+      splash.forEach(function (m, i) {
+        const a = m.userData.a, r = 0.4 + splashT * 1.6;
+        m.position.set(splashAt.x + Math.cos(a) * r, splashAt.y + Math.sin(splashT * Math.PI) * (1.2 + (i % 3) * 0.4), splashAt.z + Math.sin(a) * r);
+        m.scale.setScalar(1.3 - splashT * 0.7); m.material.opacity = 0.9 * (1 - splashT);
+      });
+    }
+    wakes.forEach(function (w) {
+      if (w.userData.t >= 1) return;
+      w.userData.t = Math.min(1, w.userData.t + dt * 0.8); busy = true;
+      w.scale.setScalar(1 + w.userData.t * 2.4); w.material.opacity = 0.7 * (1 - w.userData.t);
+    });
     const chatting = talking(dt);
 
     let near = null;
@@ -1243,13 +1308,13 @@ function init(data) {
     if (near !== current) showCard(near);
 
     const zooming = zoom(dt);
-    lookGoal.copy(walker.position).add(lookShift); lookGoal.y = ground * 0.5;
+    lookGoal.copy(walker.position).add(lookShift); lookGoal.y = Math.max(0, ground) * 0.5;
     camGoal.copy(lookGoal).add(camOff);
     const k = reduced ? 1 : 1 - Math.exp(-dt * 3.2);
     look.lerp(lookGoal, k);
     camera.position.lerp(camGoal, k);
     camera.lookAt(look);
-    return moving || zooming || swing > 0 || hop > 0 || chatting || camera.position.distanceToSquared(camGoal) > 0.0004;
+    return moving || busy || zooming || swing > 0 || hop > 0 || chatting || camera.position.distanceToSquared(camGoal) > 0.0004;
   }
 
   // ---------- 動き続けるもの（波・目印・人と船） ----------
